@@ -1,0 +1,633 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://primer.local/schemas/primer.ir.schema.json",
+  "title": "Primer Intermediate Representation",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "meta",
+    "stage0_calibration",
+    "advance_organizer",
+    "pass1_skeleton",
+    "contrasting_cases",
+    "pretests",
+    "cft_landscape",
+    "pass2_evidence",
+    "subgoal_ladder",
+    "pass3_rebuild",
+    "flashcards",
+    "podcast"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "meta": {
+      "type": "object",
+      "required": ["id", "title", "domain_mode", "domain_structure", "target_expertise", "source_root"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "subtitle": { "type": "string" },
+        "domain_mode": { "type": "string", "enum": ["research", "codebase", "mixed"] },
+        "domain_structure": { "type": "string", "enum": ["ILL_STRUCTURED", "WELL_STRUCTURED", "MIXED"] },
+        "target_expertise": { "type": "string", "enum": ["NOVICE", "INTERMEDIATE", "EXPERT"] },
+        "source_root": { "type": "string" },
+        "estimated_minutes": {
+          "type": "object",
+          "properties": {
+            "pass1": { "type": "integer", "minimum": 1 },
+            "pass2": { "type": "integer", "minimum": 5 },
+            "pass3": { "type": "integer", "minimum": 10 }
+          }
+        },
+        "reading_order": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "stage0_calibration": {
+      "type": "object",
+      "required": ["first_step_prompts", "routing_notes"],
+      "properties": {
+        "first_step_prompts": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["id", "prompt", "options", "correct_index", "concept_tag"],
+            "properties": {
+              "id": { "type": "string" },
+              "prompt": { "type": "string" },
+              "options": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+              "correct_index": { "type": "integer", "minimum": 0 },
+              "concept_tag": { "type": "string" },
+              "why_first_step": { "type": "string" }
+            }
+          }
+        },
+        "routing_notes": {
+          "type": "object",
+          "required": ["novice", "intermediate", "expert"],
+          "properties": {
+            "novice": { "type": "string" },
+            "intermediate": { "type": "string" },
+            "expert": { "type": "string" }
+          }
+        }
+      }
+    },
+    "advance_organizer": {
+      "type": "object",
+      "required": ["mode", "expository_backbone", "reconciliation_hooks"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["EXPOSITORY", "COMPARATIVE"] },
+        "expository_backbone": { "type": "string", "minLength": 20 },
+        "familiar_anchor": { "type": "string" },
+        "valid_mappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["familiar", "target"],
+            "properties": {
+              "familiar": { "type": "string" },
+              "target": { "type": "string" }
+            }
+          }
+        },
+        "critical_divergences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["familiar_assumption", "target_reality"],
+            "properties": {
+              "familiar_assumption": { "type": "string" },
+              "target_reality": { "type": "string" }
+            }
+          }
+        },
+        "reconciliation_hooks": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "pass1_skeleton": {
+      "type": "object",
+      "required": ["five_cs", "adler_skeleton", "triage_gate"],
+      "properties": {
+        "five_cs": {
+          "type": "object",
+          "required": ["category", "context_lineage", "correctness_sanity", "contributions", "clarity_audit"],
+          "properties": {
+            "category": { "type": "string" },
+            "context_lineage": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "correctness_sanity": {
+              "type": "object",
+              "required": ["valid_assumptions", "red_flags"],
+              "properties": {
+                "valid_assumptions": { "type": "boolean" },
+                "red_flags": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "contributions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["claim", "novelty"],
+                "properties": {
+                  "claim": { "type": "string" },
+                  "novelty": { "type": "string", "enum": ["incremental", "architectural", "foundational"] }
+                }
+              }
+            },
+            "clarity_audit": {
+              "type": "object",
+              "required": ["structure_score", "bottlenecks"],
+              "properties": {
+                "structure_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+                "bottlenecks": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "adler_skeleton": {
+          "type": "object",
+          "required": ["classification", "unitary_thesis", "core_problems", "part_tree"],
+          "properties": {
+            "classification": { "type": "string", "enum": ["theoretical", "practical", "hybrid"] },
+            "unitary_thesis": { "type": "string", "maxLength": 280 },
+            "core_problems": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "part_tree": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["part", "role_in_whole"],
+                "properties": {
+                  "part": { "type": "string" },
+                  "role_in_whole": { "type": "string" },
+                  "children": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["subpart", "role_in_part"],
+                      "properties": {
+                        "subpart": { "type": "string" },
+                        "role_in_part": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "triage_gate": {
+          "type": "object",
+          "required": ["stop_after_pass1_if", "proceed_to_pass2_if"],
+          "properties": {
+            "stop_after_pass1_if": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "proceed_to_pass2_if": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "contrasting_cases": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "target_dimension", "case_a", "case_b", "noticing_prompt", "synthesis_bridge"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "target_dimension": { "type": "string" },
+          "case_a": {
+            "type": "object",
+            "required": ["label", "parameters", "observed_outcome"],
+            "properties": {
+              "label": { "type": "string" },
+              "parameters": { "type": "string" },
+              "observed_outcome": { "type": "string" }
+            }
+          },
+          "case_b": {
+            "type": "object",
+            "required": ["label", "parameters", "observed_outcome"],
+            "properties": {
+              "label": { "type": "string" },
+              "parameters": { "type": "string" },
+              "observed_outcome": { "type": "string" }
+            }
+          },
+          "noticing_prompt": { "type": "string" },
+          "synthesis_bridge": { "type": "string" }
+        }
+      }
+    },
+    "pretests": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "target_concept",
+          "structural_scope",
+          "question_stem",
+          "confidence_gate_required",
+          "options",
+          "where_target_appears_next"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "target_concept": { "type": "string" },
+          "structural_scope": { "type": "string", "enum": ["GLOBAL_INVARIANT", "LOCAL_MECHANISM"] },
+          "question_stem": { "type": "string" },
+          "confidence_gate_required": { "type": "boolean", "const": true },
+          "where_target_appears_next": { "type": "string" },
+          "peer_rationales": {
+            "type": "object",
+            "properties": {
+              "supporting_distractor": { "type": "string" },
+              "supporting_correct": { "type": "string" }
+            }
+          },
+          "options": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["id", "text", "is_correct", "refutation_triad"],
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" },
+                "is_correct": { "type": "boolean" },
+                "diagnosed_misconception_id": { "type": ["string", "null"] },
+                "naive_intuition_logic": { "type": ["string", "null"] },
+                "refutation_triad": {
+                  "type": "object",
+                  "required": ["explicit_misconception", "refutation_cue", "scientific_mechanism"],
+                  "properties": {
+                    "explicit_misconception": { "type": "string" },
+                    "refutation_cue": { "type": "string" },
+                    "scientific_mechanism": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cft_landscape": {
+      "type": "object",
+      "required": ["orthogonal_lenses", "themes", "mini_cases", "schema_assembly_challenge"],
+      "properties": {
+        "orthogonal_lenses": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["lens_name", "what_it_explains", "where_lens_breaks"],
+            "properties": {
+              "lens_name": { "type": "string" },
+              "what_it_explains": { "type": "string" },
+              "where_lens_breaks": { "type": "string" }
+            }
+          }
+        },
+        "dynamic_feedback_loops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["loop_id", "title", "polarity", "cycle_nodes", "failure_if_static"],
+            "properties": {
+              "loop_id": { "type": "string" },
+              "title": { "type": "string" },
+              "polarity": { "type": "string", "enum": ["reinforcing", "balancing"] },
+              "cycle_nodes": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+              "failure_if_static": { "type": "string" }
+            }
+          }
+        },
+        "themes": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "core_tension"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "core_tension": { "type": "string" }
+            }
+          }
+        },
+        "mini_cases": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "vignette", "tagged_theme_ids", "theme_interactions", "receipts"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "vignette": { "type": "string", "maxLength": 1400 },
+              "tagged_theme_ids": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+              "theme_interactions": { "type": "string" },
+              "epistemic_tag": { "type": "string", "enum": ["FACT", "INFERENCE", "GAP"] },
+              "lens_commentaries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["lens_name", "interpretation"],
+                  "properties": {
+                    "lens_name": { "type": "string" },
+                    "interpretation": { "type": "string" }
+                  }
+                }
+              },
+              "receipts": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            }
+          }
+        },
+        "schema_assembly_challenge": {
+          "type": "object",
+          "required": ["novel_scenario", "required_theme_ids", "expert_rubric"],
+          "properties": {
+            "novel_scenario": { "type": "string" },
+            "required_theme_ids": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+            "expert_rubric": { "type": "string" }
+          }
+        }
+      }
+    },
+    "pass2_evidence": {
+      "type": "object",
+      "required": ["term_ledger", "figure_claim_audit", "argument_chains", "solved_vs_open"],
+      "properties": {
+        "isolated_to_interactive": {
+          "type": "object",
+          "properties": {
+            "isolated_elements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "standalone_role"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "standalone_role": { "type": "string" }
+                }
+              }
+            },
+            "coupled_system_note": { "type": "string" }
+          }
+        },
+        "term_ledger": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["source_term", "canonical_concept", "confusable_with", "boundary_distinction"],
+            "properties": {
+              "source_term": { "type": "string" },
+              "canonical_concept": { "type": "string" },
+              "confusable_with": { "type": "string" },
+              "boundary_distinction": { "type": "string" }
+            }
+          }
+        },
+        "figure_claim_audit": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["artifact_id", "claim", "checks", "verdict", "receipt"],
+            "properties": {
+              "artifact_id": { "type": "string" },
+              "claim": { "type": "string" },
+              "checks": { "type": "string" },
+              "verdict": { "type": "string", "enum": ["supported", "overstated", "confounded", "missing_control"] },
+              "receipt": { "type": "string" }
+            }
+          }
+        },
+        "argument_chains": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "proposition", "premises", "inference_mechanism", "receipts"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "proposition": { "type": "string" },
+              "premises": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "inference_mechanism": { "type": "string" },
+              "deferred_proof_label": { "type": "string" },
+              "deferred_proof": { "type": "string" },
+              "receipts": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            }
+          }
+        },
+        "solved_vs_open": {
+          "type": "object",
+          "required": ["solved", "unsolved", "unread_refs"],
+          "properties": {
+            "solved": { "type": "array", "items": { "type": "string" } },
+            "unsolved": { "type": "array", "items": { "type": "string" } },
+            "unread_refs": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "subgoal_ladder": {
+      "type": "object",
+      "required": ["subgoals", "stages"],
+      "properties": {
+        "subgoals": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["id", "functional_label", "applicability_condition"],
+            "properties": {
+              "id": { "type": "string" },
+              "functional_label": { "type": "string" },
+              "applicability_condition": { "type": "string" }
+            }
+          }
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["stage_num", "mode", "title", "steps"],
+            "properties": {
+              "stage_num": { "type": "integer", "minimum": 1 },
+              "mode": {
+                "type": "string",
+                "enum": ["FULL_WORKED_EXAMPLE", "BACKWARD_FADED_MINUS_1", "BACKWARD_FADED_MINUS_2", "TRANSFER_VARIANT"]
+              },
+              "title": { "type": "string" },
+              "steps": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": ["subgoal_id", "action_or_code", "rationale"],
+                  "properties": {
+                    "subgoal_id": { "type": "string" },
+                    "action_or_code": { "type": "string" },
+                    "rationale": { "type": "string" },
+                    "faded": { "type": "boolean" },
+                    "anticipative_prompt": { "type": "string" },
+                    "structured_choices": { "type": "array", "items": { "type": "string" } },
+                    "anchored_invariant": { "type": "string" },
+                    "solution": { "type": "string" },
+                    "self_repair_hint": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pass3_rebuild": {
+      "type": "object",
+      "required": ["explicit_assumptions", "implicit_assumptions", "invariants", "rejected_alternatives", "assumption_break_tests"],
+      "properties": {
+        "explicit_assumptions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "implicit_assumptions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "invariants": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "rejected_alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["alternative", "tradeoff_or_failure"],
+            "properties": {
+              "alternative": { "type": "string" },
+              "tradeoff_or_failure": { "type": "string" }
+            }
+          }
+        },
+        "assumption_break_tests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["assumption", "failure_mode"],
+            "properties": {
+              "assumption": { "type": "string" },
+              "failure_mode": { "type": "string" }
+            }
+          }
+        },
+        "syntopical_matrix": {
+          "type": "object",
+          "properties": {
+            "neutral_vocabulary": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["neutral_term", "aliases"],
+                "properties": {
+                  "neutral_term": { "type": "string" },
+                  "aliases": { "type": "object" }
+                }
+              }
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["neutral_question", "positions", "conflict_type", "fault_line"],
+                "properties": {
+                  "neutral_question": { "type": "string" },
+                  "positions": { "type": "object" },
+                  "conflict_type": { "type": "string", "enum": ["APPARENT_SEMANTIC", "APPARENT_SCOPE", "REAL_CONFLICT"] },
+                  "fault_line": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagrams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "node_annotations"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "dot_source": { "type": "string" },
+          "svg_markup": { "type": "string" },
+          "node_annotations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["node", "inline_note"],
+              "properties": {
+                "node": { "type": "string" },
+                "inline_note": { "type": "string" }
+              }
+            }
+          },
+          "step_sequence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["step_title", "active_nodes", "state_note"],
+              "properties": {
+                "step_title": { "type": "string" },
+                "active_nodes": { "type": "array", "items": { "type": "string" } },
+                "state_note": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "flashcards": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "card_type", "front", "back", "principle_tag", "receipt"],
+        "properties": {
+          "id": { "type": "string" },
+          "card_type": { "type": "string", "enum": ["qa", "cloze", "contrast", "misconception"] },
+          "front": { "type": "string" },
+          "back": { "type": "string" },
+          "principle_tag": { "type": "string" },
+          "receipt": { "type": "string" }
+        }
+      }
+    },
+    "podcast": {
+      "type": "object",
+      "required": ["title", "turns"],
+      "properties": {
+        "title": { "type": "string" },
+        "turns": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["speaker", "text", "takeaway_card"],
+            "properties": {
+              "speaker": { "type": "string", "enum": ["Skeptic", "Architect"] },
+              "text": { "type": "string" },
+              "spoken_text": { "type": "string" },
+              "linked_section_id": { "type": "string" },
+              "takeaway_card": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

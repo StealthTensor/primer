@@ -1,0 +1,6 @@
+interface:
+  display_name: "Primer"
+  short_description: "Compile repos and dense docs into interactive primers"
+  default_prompt: "Use $primer to build a validated interactive rapid-learning primer, dense brief, and FSRS flashcards from this folder or codebase."
+policy:
+  allow_implicit_invocation: true

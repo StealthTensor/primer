@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface-alt: #f2efe9;
+  --ink: #1a1917;
+  --muted: #5c5852;
+  --border: #ddd6ca;
+  --accent: #0f766e;
+  --accent-soft: #e6f4f1;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --ok: #15803d;
+  --ok-soft: #dcfce7;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius: 10px;
+}
+html[data-theme="dark"] {
+  --bg: #111315;
+  --surface: #181b1f;
+  --surface-alt: #20242a;
+  --ink: #ece9e2;
+  --muted: #a29d93;
+  --border: #2e343d;
+  --accent: #2dd4bf;
+  --accent-soft: #133532;
+  --warn: #fbbf24;
+  --warn-soft: #3a2a0b;
+  --danger: #f87171;
+  --danger-soft: #3b1616;
+  --ok: #4ade80;
+  --ok-soft: #13351f;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.56;
+  overflow-x: hidden;
+}
+code, pre, .mono { font-family: var(--mono); font-size: 0.9em; }
+pre {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+.brand .sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.btn, select {
+  font: inherit;
+  font-size: 0.84rem;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+html[data-theme="dark"] .btn.primary { color: #091816; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pass-bar {
+  max-width: 1120px;
+  margin: 12px auto 0;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tab-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .tab-btn.active { color: #091816; }
+.container {
+  max-width: 1120px;
+  margin: 14px auto 60px;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.card h3 {
+  margin: 14px 0 8px;
+  font-size: 0.98rem;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 780px) {
+  .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+}
+.pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.pill.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--surface-alt);
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 10px 0;
+}
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.table-wrap { width: 100%; overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th { background: var(--surface-alt); font-weight: 600; }
+.opt-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.opt-label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--surface);
+}
+.opt-label:hover { border-color: var(--accent); }
+.conf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0;
+}
+.conf-btn.selected {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .conf-btn.selected { color: #091816; }
+.theme-pill { cursor: pointer; user-select: none; }
+.theme-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .theme-pill.active { color: #091816; }
+.subgoal-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 10px 0;
+  background: var(--surface-alt);
+}
+.svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  background: #ffffff;
+}
+.primer-svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.hidden { display: none !important; }
+details.lvl2 {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--surface-alt);
+}
+details.lvl2 summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+body.superficial-mode details.lvl2 { display: none; }
+.term-chip {
+  border-bottom: 1px dashed var(--accent);
+  cursor: help;
+}
+.drawer {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: min(360px, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px;
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+.turn-row {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.turn-row.active-turn {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.receipt { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1 id="primer-title">Primer</h1>
+      <div class="sub" id="primer-subtitle"></div>
+    </div>
+    <div class="controls">
+      <label class="sub">Expertise:
+        <select id="expertise-select" aria-label="Target expertise">
+          <option value="NOVICE">Novice (Full Scaffolds)</option>
+          <option value="INTERMEDIATE">Intermediate (Comparative)</option>
+          <option value="EXPERT">Expert (Collapse Basics)</option>
+        </select>
+      </label>
+      <label class="sub" style="display:flex;align-items:center;gap:4px;">
+        <input type="checkbox" id="superficial-toggle"> No-Interrupt Scan
+      </label>
+      <button class="btn" id="unread-drawer-btn" type="button">Unread Queue (<span id="unread-count">0</span>)</button>
+      <button class="btn" id="theme-toggle" type="button">Dark</button>
+      <span class="pill accent" id="mastery-pill">0% Mastery</span>
+    </div>
+  </div>
+</header>
+
+<nav class="pass-bar" aria-label="Reading passes">
+  <button class="tab-btn active" data-pass="1" type="button">Pass 1: 5m Skeleton &amp; Pretest</button>
+  <button class="tab-btn" data-pass="2" type="button">Pass 2: Mechanisms, CFT &amp; Trace</button>
+  <button class="tab-btn" data-pass="3" type="button">Pass 3: Rebuild, FSRS &amp; Debate</button>
+  <button class="tab-btn" data-pass="all" type="button">All Passes</button>
+</nav>
+
+<main class="container" id="app-root"></main>
+
+<aside class="drawer hidden" id="unread-drawer" aria-label="Unread terms queue">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong>Unread Terms Queue</strong>
+    <button class="btn" id="close-drawer-btn" type="button">Close</button>
+  </div>
+  <div id="unread-list" class="sub">Click unfamiliar terms during Pass 1 to resolve in Pass 2.</div>
+</aside>
+
+<script id="primer-json" type="application/json">{{PRIMER_JSON}}</script>
+<script>
+(function() {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("primer-json").textContent);
+  const STORAGE_KEY = "primer:v1:" + (DATA.meta && DATA.meta.id ? DATA.meta.id : "default");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return {
+      theme: "light",
+      expertise: (DATA.meta && DATA.meta.target_expertise) || "INTERMEDIATE",
+      pass: "1",
+      stage0Answers: {},
+      effortRating: 5,
+      pretests: {},
+      contrastRevealed: {},
+      visitedCft: [],
+      subgoalSolved: {},
+      diagramStep: {},
+      unreadTerms: [],
+      fsrs: {}
+    };
+  }
+  const STATE = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (_) {}
+    updateMasteryPill();
+  }
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "class") node.className = v;
+        else if (k === "html") node.innerHTML = v;
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+        else if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const arr = Array.isArray(children) ? children : [children];
+      for (const c of arr) {
+        if (c === null || c === undefined) continue;
+        node.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+      }
+    }
+    return node;
+  }
+
+  // Lightweight pure-JS FSRS scheduler inside browser localStorage
+  function fsrsSchedule(cardState, rating) {
+    const now = Date.now();
+    const DAY = 86400000;
+    const prevS = cardState && cardState.stability ? cardState.stability : 0;
+    const prevD = cardState && cardState.difficulty ? cardState.difficulty : 5.0;
+    const reps = (cardState && cardState.reps ? cardState.reps : 0) + 1;
+    let d = Math.max(1.0, Math.min(10.0, prevD + (3 - rating) * 0.65));
+    let s;
+    if (rating === 1) {
+      s = Math.max(0.2, prevS * 0.35 || 0.25);
+    } else if (prevS === 0) {
+      s = rating === 2 ? 0.5 : (rating === 3 ? 1.5 : 4.0);
+    } else {
+      const factor = rating === 2 ? 1.25 : (rating === 3 ? 2.2 : 3.1);
+      s = Math.min(365, +(prevS * factor * (1 + (10 - d) * 0.05)).toFixed(2));
+    }
+    const intervalDays = Math.max(0.1, s);
+    return {
+      stability: s,
+      difficulty: +d.toFixed(2),
+      reps,
+      last_rating: rating,
+      due_at: now + Math.round(intervalDays * DAY),
+      interval_label: intervalDays < 1 ? Math.round(intervalDays * 24) + "h" : Math.round(intervalDays) + "d"
+    };
+  }
+
+  // Custom Shadow-DOM <inline-flashcard> Web Component (offline Orbit-inspired prompt)
+  class InlineFlashcard extends HTMLElement {
+    connectedCallback() {
+      if (this.shadowRoot) return;
+      const root = this.attachShadow({ mode: "open" });
+      const cardId = this.getAttribute("card-id") || "";
+      const card = (DATA.flashcards || []).find(c => c.id === cardId);
+      if (!card) return;
+      const st = STATE.fsrs[cardId];
+      root.innerHTML = `
+        <style>
+          .box{border:1px solid var(--border,#ddd6ca);border-radius:10px;padding:14px;background:var(--surface,#fff);color:var(--ink,#1a1917);margin:8px 0;font-family:inherit;}
+          .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted,#5c5852);margin-bottom:6px;}
+          .front{font-weight:600;margin-bottom:10px;}
+          .back{border-top:1px dashed var(--border,#ddd6ca);padding-top:10px;margin-top:10px;display:none;}
+          .back.open{display:block;}
+          .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+          button{font:inherit;font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid var(--border,#ddd6ca);background:var(--surface-alt,#f2efe9);color:inherit;cursor:pointer;}
+          button.primary{background:var(--accent,#0f766e);color:#fff;border-color:transparent;}
+        </style>
+        <div class="box">
+          <div class="meta"><span>[${card.card_type}] ${card.principle_tag}</span><span id="due-lbl">${st ? "Next: " + st.interval_label : "New"}</span></div>
+          <div class="front">${card.front.replace(/</g,"&lt;")}</div>
+          <button id="flip-btn" class="primary" type="button">Reveal Recall Answer</button>
+          <div class="back" id="back-pane">
+            <div>${card.back.replace(/</g,"&lt;")}</div>
+            <div style="font-size:11px;margin-top:6px;opacity:0.75;">Receipt: ${card.receipt.replace(/</g,"&lt;")}</div>
+            <div class="row">
+              <button data-r="1" type="button">Again</button>
+              <button data-r="2" type="button">Hard</button>
+              <button data-r="3" type="button" class="primary">Good</button>
+              <button data-r="4" type="button">Easy</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const flip = root.getElementById("flip-btn");
+      const back = root.getElementById("back-pane");
+      const dueLbl = root.getElementById("due-lbl");
+      flip.addEventListener("click", () => {
+        back.classList.toggle("open");
+        flip.textContent = back.classList.contains("open") ? "Hide Answer" : "Reveal Recall Answer";
+      });
+      root.querySelectorAll("button[data-r]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rating = Number(btn.getAttribute("data-r"));
+          const next = fsrsSchedule(STATE.fsrs[cardId], rating);
+          STATE.fsrs[cardId] = next;
+          dueLbl.textContent = "Scheduled: " + next.interval_label;
+          saveState();
+          document.dispatchEvent(new CustomEvent("primer:fsrs-updated"));
+        });
+      });
+    }
+  }
+  if (!customElements.get("inline-flashcard")) {
+    customElements.define("inline-flashcard", InlineFlashcard);
+  }
+
+  function applyTheme(t) {
+    STATE.theme = t;
+    document.documentElement.setAttribute("data-theme", t);
+    document.getElementById("theme-toggle").textContent = t === "dark" ? "Light" : "Dark";
+  }
+
+  function computeMastery() {
+    const preTotal = (DATA.pretests || []).length || 1;
+    const preDone = Object.values(STATE.pretests).filter(x => x.submitted).length;
+    const preCorrect = Object.values(STATE.pretests).filter(x => x.submitted && x.correct).length;
+    const cardsTotal = (DATA.flashcards || []).length || 1;
+    const cardsDone = Object.keys(STATE.fsrs).length;
+    const subTotal = (DATA.subgoal_ladder.stages || []).flatMap(s => s.steps || []).filter(st => st.faded).length || 1;
+    const subDone = Object.keys(STATE.subgoalSolved).length;
+    const score = Math.round(((preDone / preTotal) * 0.4 + (cardsDone / cardsTotal) * 0.35 + (subDone / subTotal) * 0.25) * 100);
+    return { score: Math.min(100, score), preDone, preTotal, preCorrect, cardsDone, cardsTotal, subDone, subTotal };
+  }
+
+  function updateMasteryPill() {
+    const m = computeMastery();
+    document.getElementById("mastery-pill").textContent = m.score + "% Active";
+  }
+
+  function markTermClickable(text) {
+    const span = el("span", {});
+    const terms = ((DATA.pass2_evidence && DATA.pass2_evidence.term_ledger) || []).map(t => t.source_term).filter(Boolean);
+    if (!terms.length) { span.textContent = text; return span; }
+    span.textContent = text;
+    return span;
+  }
+
+  function renderUnreadDrawer() {
+    const box = document.getElementById("unread-list");
+    document.getElementById("unread-count").textContent = String(STATE.unreadTerms.length);
+    box.innerHTML = "";
+    if (!STATE.unreadTerms.length) {
+      box.textContent = "Click any term in Term Ledger or unfamiliar term buttons to park here for Pass 2.";
+      return;
+    }
+    STATE.unreadTerms.forEach(term => {
+      const entry = ((DATA.pass2_evidence && DATA.pass2_evidence.term_ledger) || []).find(t => t.source_term === term);
+      box.appendChild(el("div", { class: "callout", style: "margin:6px 0;" }, [
+        el("strong", {}, term),
+        entry ? el("div", { class: "sub" }, entry.canonical_concept + " — " + entry.boundary_distinction) : null
+      ]));
+    });
+  }
+
+  function addUnreadTerm(term) {
+    if (!STATE.unreadTerms.includes(term)) {
+      STATE.unreadTerms.push(term);
+      saveState();
+      renderUnreadDrawer();
+    }
+  }
+
+  function renderStage0() {
+    const s0 = DATA.stage0_calibration;
+    const card = el("section", { class: "card", id: "sec-stage0" }, [
+      el("h2", {}, [
+        "Stage 0: Rapid First-Step Calibration",
+        el("span", { class: "pill accent" }, "Kalyuga 45s Probe")
+      ]),
+      el("p", { class: "sub" }, "Pick only the immediate first architectural move + mental effort to auto-calibrate scaffold depth.")
+    ]);
+    (s0.first_step_prompts || []).forEach((p, idx) => {
+      const picked = STATE.stage0Answers[p.id];
+      const wrap = el("div", { class: "subgoal-box" }, [
+        el("div", {}, [el("strong", {}, (idx + 1) + ". " + p.prompt), " ", el("span", { class: "pill" }, p.concept_tag)])
+      ]);
+      const optRow = el("div", { class: "conf-row" });
+      p.options.forEach((opt, oi) => {
+        const cls = "btn conf-btn" + (picked === oi ? " selected" : "");
+        optRow.appendChild(el("button", {
+          type: "button",
+          class: cls,
+          onclick: () => {
+            STATE.stage0Answers[p.id] = oi;
+            saveState();
+            renderAll();
+          }
+        }, opt));
+      });
+      wrap.appendChild(optRow);
+      if (picked !== undefined) {
+        const ok = picked === p.correct_index;
+        wrap.appendChild(el("div", { class: ok ? "callout ok" : "callout warn" },
+          (ok ? "Correct first move. " : "Watch trap: best first move is '" + p.options[p.correct_index] + "'. ") + (p.why_first_step || "")
+        ));
+      }
+      card.appendChild(wrap);
+    });
+
+    const effortWrap = el("div", { class: "conf-row" }, [
+      el("label", {}, "Mental Effort (Paas 1–9): "),
+      el("input", {
+        type: "range", min: "1", max: "9", value: String(STATE.effortRating || 5),
+        oninput: (e) => { STATE.effortRating = Number(e.target.value); saveState(); }
+      }),
+      el("span", { class: "pill" }, String(STATE.effortRating || 5) + "/9"),
+      el("button", {
+        type: "button",
+        class: "btn primary",
+        onclick: () => {
+          const prompts = s0.first_step_prompts || [];
+          const correct = prompts.filter(p => STATE.stage0Answers[p.id] === p.correct_index).length;
+          const ratio = prompts.length ? correct / prompts.length : 0.5;
+          let rec = "INTERMEDIATE";
+          if (ratio >= 0.8 && STATE.effortRating <= 4) rec = "EXPERT";
+          else if (ratio < 0.5 || STATE.effortRating >= 7) rec = "NOVICE";
+          STATE.expertise = rec;
+          document.getElementById("expertise-select").value = rec;
+          saveState();
+          renderAll();
+        }
+      }, "Apply Auto-Calibration")
+    ]);
+    card.appendChild(effortWrap);
+    card.appendChild(el("div", { class: "sub" }, "Active routing (" + STATE.expertise + "): " + (s0.routing_notes[STATE.expertise.toLowerCase()] || "")));
+    return card;
+  }
+
+  function renderOrganizerAndPass1() {
+    const ao = DATA.advance_organizer;
+    const p1 = DATA.pass1_skeleton;
+    const five = p1.five_cs;
+    const adler = p1.adler_skeleton;
+
+    const aoCard = el("section", { class: "card", id: "sec-organizer" }, [
+      el("h2", {}, ["Advance Organizer", el("span", { class: "pill accent" }, ao.mode)]),
+      el("div", { class: "callout" }, markTermClickable(ao.expository_backbone))
+    ]);
+    if (ao.familiar_anchor) {
+      aoCard.appendChild(el("p", {}, [el("strong", {}, "Comparative Anchor: "), ao.familiar_anchor]));
+      if (ao.valid_mappings && ao.valid_mappings.length) {
+        const tbl = el("table", {}, [
+          el("thead", {}, el("tr", {}, [el("th", {}, "Known Pattern"), el("th", {}, "Target System")])),
+          el("tbody", {}, ao.valid_mappings.map(m => el("tr", {}, [el("td", {}, m.familiar), el("td", {}, m.target)])))
+        ]);
+        aoCard.appendChild(el("div", { class: "table-wrap" }, tbl));
+      }
+      if (ao.critical_divergences && ao.critical_divergences.length) {
+        aoCard.appendChild(el("h3", {}, "Critical Divergences (Do Not Mis-Analogize)"));
+        const divTbl = el("table", {}, [
+          el("thead", {}, el("tr", {}, [el("th", {}, "False Assumption"), el("th", {}, "Actual Reality")])),
+          el("tbody", {}, ao.critical_divergences.map(d => el("tr", {}, [el("td", {}, d.familiar_assumption), el("td", {}, d.target_reality)])))
+        ]);
+        aoCard.appendChild(el("div", { class: "table-wrap" }, divTbl));
+      }
+    }
+
+    const skelCard = el("section", { class: "card", id: "sec-pass1" }, [
+      el("h2", {}, ["Pass 1 Skeleton: Keshav 5 Cs + Adler Subordination", el("span", { class: "pill" }, adler.classification)]),
+      el("div", { class: "callout ok" }, [el("strong", {}, "Unitary Thesis: "), adler.unitary_thesis]),
+      el("div", { class: "grid-2" }, [
+        el("div", { class: "subgoal-box" }, [
+          el("strong", {}, "Keshav 5 Cs"),
+          el("ul", {}, [
+            el("li", {}, "Category: " + five.category),
+            el("li", {}, "Lineage: " + (five.context_lineage || []).join(", ")),
+            el("li", {}, "Assumptions OK: " + String(five.correctness_sanity.valid_assumptions) + (five.correctness_sanity.red_flags.length ? " | Flags: " + five.correctness_sanity.red_flags.join("; ") : "")),
+            el("li", {}, "Clarity: " + five.clarity_audit.structure_score + "/5"),
+            el("li", {}, "Top Contributions: " + (five.contributions || []).map(c => c.claim + " [" + c.novelty + "]").join("; "))
+          ])
+        ]),
+        el("div", { class: "subgoal-box" }, [
+          el("strong", {}, "Triage Stop / Go Gate"),
+          el("p", { class: "sub" }, el("strong", {}, "Stop after Pass 1 if: ") + p1.triage_gate.stop_after_pass1_if.join("; ")),
+          el("p", { class: "sub" }, el("strong", {}, "Proceed to Pass 2 if: ") + p1.triage_gate.proceed_to_pass2_if.join("; "))
+        ])
+      ]),
+      el("h3", {}, "Functional Subordination Tree (2-Level Max)"),
+      el("div", { class: "grid-2" }, (adler.part_tree || []).map(part =>
+        el("div", { class: "subgoal-box" }, [
+          el("div", {}, [el("strong", {}, part.part), el("div", { class: "sub" }, part.role_in_whole)]),
+          part.children && part.children.length
+            ? el("details", { class: "lvl2" }, [
+                el("summary", {}, part.part + " subparts (" + part.children.length + ")"),
+                el("ul", {}, part.children.map(ch => el("li", {}, [el("strong", {}, ch.subpart + ": "), ch.role_in_part])))
+              ])
+            : null
+        ])
+      ))
+    ]);
+
+    return [aoCard, skelCard];
+  }
+
+  function renderContrastingCases() {
+    const card = el("section", { class: "card", id: "sec-contrast" }, [
+      el("h2", {}, ["Contrasting Cases (A Time for Telling)", el("span", { class: "pill accent" }, "Inspect Diff Before Rules")]),
+      el("p", { class: "sub" }, "Compare parallel cases differing on one structural variable before reading mechanisms.")
+    ]);
+    (DATA.contrasting_cases || []).forEach(cc => {
+      const revealed = !!STATE.contrastRevealed[cc.id];
+      const box = el("div", { class: "subgoal-box" }, [
+        el("h3", {}, cc.title + " — Dimension: " + cc.target_dimension),
+        el("div", { class: "table-wrap" }, el("table", {}, [
+          el("thead", {}, el("tr", {}, [el("th", {}, "Variant"), el("th", {}, "Parameters"), el("th", {}, "Observed Outcome")])),
+          el("tbody", {}, [
+            el("tr", {}, [el("td", {}, el("strong", {}, cc.case_a.label)), el("td", {}, cc.case_a.parameters), el("td", {}, cc.case_a.observed_outcome)]),
+            el("tr", {}, [el("td", {}, el("strong", {}, cc.case_b.label)), el("td", {}, cc.case_b.parameters), el("td", {}, cc.case_b.observed_outcome)])
+          ])
+        ])),
+        el("p", {}, [el("strong", {}, "Noticing Prompt: "), cc.noticing_prompt]),
+        el("button", {
+          type: "button",
+          class: "btn primary",
+          onclick: () => { STATE.contrastRevealed[cc.id] = !revealed; saveState(); renderAll(); }
+        }, revealed ? "Hide Causal Rule" : "I Spotted the Structural Diff — Reveal Causal Rule"),
+        revealed ? el("div", { class: "callout ok" }, cc.synthesis_bridge) : null
+      ]);
+      card.appendChild(box);
+    });
+    return card;
+  }
+
+  function renderPretests() {
+    const card = el("section", { class: "card", id: "sec-pretests" }, [
+      el("h2", {}, ["Pretest & Hypercorrection Arena", el("span", { class: "pill warn" }, "Prediction-Before-Reveal")]),
+      el("p", { class: "sub" }, "Commit option + confidence (1–4) BEFORE seeing mechanism. High-confidence errors fire hypercorrection.")
+    ]);
+
+    (DATA.pretests || []).forEach((pt, idx) => {
+      const st = STATE.pretests[pt.id] || { choice: null, confidence: null, submitted: false, peerOpen: false, correct: false };
+      const box = el("div", { class: "subgoal-box", id: "pretest-" + pt.id }, [
+        el("div", { style: "display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;" }, [
+          el("strong", {}, "Q" + (idx + 1) + ": " + pt.title),
+          el("span", { class: "pill" }, pt.structural_scope)
+        ]),
+        el("p", {}, pt.question_stem)
+      ]);
+
+      const optList = el("div", { class: "opt-list" });
+      pt.options.forEach(opt => {
+        const label = el("label", { class: "opt-label" }, [
+          el("input", {
+            type: "radio",
+            name: "pt-" + pt.id,
+            value: opt.id,
+            checked: st.choice === opt.id ? "checked" : null,
+            disabled: st.submitted ? "disabled" : null,
+            onchange: () => {
+              STATE.pretests[pt.id] = Object.assign({}, st, { choice: opt.id });
+              saveState();
+              renderAll();
+            }
+          }),
+          el("span", {}, [el("strong", {}, opt.id + ". "), opt.text])
+        ]);
+        optList.appendChild(label);
+      });
+      box.appendChild(optList);
+
+      const confRow = el("div", { class: "conf-row" }, [el("span", { class: "sub" }, "Confidence Gate:")]);
+      [[1, "1 Guess"], [2, "2 Unsure"], [3, "3 Confident"], [4, "4 Certain"]].forEach(([val, lbl]) => {
+        confRow.appendChild(el("button", {
+          type: "button",
+          class: "btn conf-btn" + (st.confidence === val ? " selected" : ""),
+          disabled: st.submitted ? "disabled" : null,
+          onclick: () => {
+            STATE.pretests[pt.id] = Object.assign({}, st, { confidence: val });
+            saveState();
+            renderAll();
+          }
+        }, lbl));
+      });
+      box.appendChild(confRow);
+
+      const submitBtn = el("button", {
+        type: "button",
+        class: "btn primary",
+        disabled: (!st.choice || !st.confidence || st.submitted) ? "disabled" : null,
+        onclick: () => {
+          const chosenOpt = pt.options.find(o => o.id === st.choice);
+          STATE.pretests[pt.id] = Object.assign({}, st, {
+            submitted: true,
+            correct: !!(chosenOpt && chosenOpt.is_correct)
+          });
+          saveState();
+          renderAll();
+        }
+      }, st.submitted ? "Locked & Graded" : "Lock Answer + Confidence");
+      box.appendChild(submitBtn);
+
+      if (st.submitted) {
+        const chosenOpt = pt.options.find(o => o.id === st.choice) || pt.options[0];
+        const triad = chosenOpt.refutation_triad;
+        const highConfMiss = !chosenOpt.is_correct && st.confidence >= 3;
+        const cls = chosenOpt.is_correct ? "callout ok" : "callout danger";
+        const fb = el("div", { class: cls }, [
+          highConfMiss ? el("div", { class: "pill danger", style: "margin-bottom:6px;" }, "HIGH-CONFIDENCE SURPRISE — READ CAREFULLY") : null,
+          el("div", {}, [el("strong", {}, chosenOpt.is_correct ? "Verified Mechanism: " : "Misconception Trap (" + (chosenOpt.diagnosed_misconception_id || "trap") + "): "), triad.explicit_misconception]),
+          el("div", {}, [el("strong", {}, "Refutation Cue: "), triad.refutation_cue]),
+          el("div", {}, [el("strong", {}, "Causal Mechanism: "), triad.scientific_mechanism]),
+          el("div", { class: "sub", style: "margin-top:6px;" }, [el("strong", {}, "Where this appears next: "), pt.where_target_appears_next])
+        ]);
+        box.appendChild(fb);
+
+        if (!chosenOpt.is_correct && pt.peer_rationales) {
+          const peerBtn = el("button", {
+            type: "button",
+            class: "btn",
+            onclick: () => {
+              STATE.pretests[pt.id].peerOpen = !st.peerOpen;
+              saveState();
+              renderAll();
+            }
+          }, st.peerOpen ? "Hide Peer Debate" : "Peer Instruction Rationales + Re-Vote");
+          box.appendChild(peerBtn);
+          if (st.peerOpen) {
+            box.appendChild(el("div", { class: "grid-2", style: "margin-top:8px;" }, [
+              el("div", { class: "callout warn" }, [el("strong", {}, "Peer A (Trap Logic): "), pt.peer_rationales.supporting_distractor || chosenOpt.naive_intuition_logic || ""]),
+              el("div", { class: "callout ok" }, [el("strong", {}, "Peer B (Correct Lens): "), pt.peer_rationales.supporting_correct || ""])
+            ]));
+            box.appendChild(el("button", {
+              type: "button",
+              class: "btn",
+              onclick: () => {
+                STATE.pretests[pt.id] = { choice: null, confidence: null, submitted: false, peerOpen: false, correct: false };
+                saveState();
+                renderAll();
+              }
+            }, "Re-Vote This Question"));
+          }
+        }
+      }
+      card.appendChild(box);
+    });
+    return card;
+  }
+
+  function renderDiagrams() {
+    const diagrams = DATA.diagrams || [];
+    if (!diagrams.length) return null;
+    const card = el("section", { class: "card", id: "sec-diagrams" }, [
+      el("h2", {}, ["Integrated Architecture Diagrams", el("span", { class: "pill accent" }, "Learner-Paced Stepper")])
+    ]);
+    diagrams.forEach(d => {
+      const box = el("div", { class: "subgoal-box" }, [el("h3", {}, d.title)]);
+      if (d.svg_markup) {
+        box.appendChild(el("div", { class: "svg-wrap", html: d.svg_markup }));
+      }
+      box.appendChild(el("div", { class: "grid-2", style: "margin-top:10px;" }, (d.node_annotations || []).map(na =>
+        el("div", { class: "callout" }, [el("strong", {}, na.node + ": "), na.inline_note])
+      )));
+      const steps = d.step_sequence || [];
+      if (steps.length) {
+        const cur = STATE.diagramStep[d.id] || 0;
+        const step = steps[Math.min(cur, steps.length - 1)];
+        box.appendChild(el("div", { class: "callout ok" }, [
+          el("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;" }, [
+            el("strong", {}, "Step " + (cur + 1) + "/" + steps.length + ": " + step.step_title),
+            el("div", { style: "display:flex;gap:6px;" }, [
+              el("button", { type: "button", class: "btn", disabled: cur === 0 ? "disabled" : null, onclick: () => { STATE.diagramStep[d.id] = Math.max(0, cur - 1); saveState(); renderAll(); } }, "Prev"),
+              el("button", { type: "button", class: "btn primary", disabled: cur >= steps.length - 1 ? "disabled" : null, onclick: () => { STATE.diagramStep[d.id] = Math.min(steps.length - 1, cur + 1); saveState(); renderAll(); } }, "Next Step")
+            ])
+          ]),
+          el("div", { class: "sub" }, "Active nodes: " + (step.active_nodes || []).join(" -> ")),
+          el("div", {}, step.state_note)
+        ]));
+      }
+      card.appendChild(box);
+    });
+    return card;
+  }
+
+  function renderCFTAndPass2() {
+    const cft = DATA.cft_landscape;
+    const p2 = DATA.pass2_evidence;
+    const elements = [];
+
+    if (STATE.expertise !== "EXPERT" && p2.isolated_to_interactive && (p2.isolated_to_interactive.isolated_elements || []).length) {
+      elements.push(el("section", { class: "card", id: "sec-isolated" }, [
+        el("h2", {}, ["Isolated Elements -> Coupled System", el("span", { class: "pill" }, "Pollock-Sweller Staging")]),
+        el("div", { class: "grid-2" }, p2.isolated_to_interactive.isolated_elements.map(e =>
+          el("div", { class: "subgoal-box" }, [el("strong", {}, e.name), el("div", { class: "sub" }, e.standalone_role)])
+        )),
+        p2.isolated_to_interactive.coupled_system_note ? el("div", { class: "callout ok" }, p2.isolated_to_interactive.coupled_system_note) : null
+      ]));
+    }
+
+    // CFT Landscape
+    let selectedTheme = window.__primerSelectedTheme || "ALL";
+    const totalCross = cft.mini_cases.reduce((acc, mc) => acc + mc.tagged_theme_ids.length, 0);
+    const cftCard = el("section", { class: "card", id: "sec-cft" }, [
+      el("h2", {}, [
+        "Cognitive Flexibility Landscape (Theme × Mini-Case Criss-Cross)",
+        el("span", { class: "pill accent" }, STATE.visitedCft.length + "/" + totalCross + " Crossings Visited")
+      ])
+    ]);
+
+    cftCard.appendChild(el("h3", {}, "Orthogonal Lenses (Each With Explicit Analogy Breakpoint)"));
+    cftCard.appendChild(el("div", { class: "grid-2" }, cft.orthogonal_lenses.map(l =>
+      el("div", { class: "subgoal-box" }, [
+        el("strong", {}, l.lens_name),
+        el("p", { class: "sub" }, l.what_it_explains),
+        el("div", { class: "callout warn" }, [el("strong", {}, "Where analogy breaks: "), l.where_lens_breaks])
+      ])
+    )));
+
+    if (cft.dynamic_feedback_loops && cft.dynamic_feedback_loops.length) {
+      cftCard.appendChild(el("h3", {}, "Dynamic Causal Feedback Loops"));
+      cft.dynamic_feedback_loops.forEach(lp => {
+        cftCard.appendChild(el("div", { class: "callout" }, [
+          el("strong", {}, lp.title + " [" + lp.polarity + "]: "),
+          el("span", { class: "mono" }, lp.cycle_nodes.join(" -> ")),
+          el("div", { class: "sub" }, "Static misrepresentation trap: " + lp.failure_if_static)
+        ]));
+      });
+    }
+
+    const themeBar = el("div", { class: "conf-row" }, [
+      el("button", {
+        type: "button",
+        class: "btn theme-pill" + (selectedTheme === "ALL" ? " active" : ""),
+        onclick: () => { window.__primerSelectedTheme = "ALL"; renderAll(); }
+      }, "All Themes (" + cft.mini_cases.length + ")")
+    ]);
+    cft.themes.forEach(t => {
+      themeBar.appendChild(el("button", {
+        type: "button",
+        class: "btn theme-pill" + (selectedTheme === t.id ? " active" : ""),
+        onclick: () => { window.__primerSelectedTheme = t.id; renderAll(); }
+      }, t.title));
+    });
+    cftCard.appendChild(themeBar);
+
+    const filteredCases = selectedTheme === "ALL"
+      ? cft.mini_cases
+      : cft.mini_cases.filter(mc => mc.tagged_theme_ids.includes(selectedTheme));
+
+    const caseGrid = el("div", { class: "grid-2" }, filteredCases.map(mc => {
+      const box = el("div", { class: "subgoal-box" }, [
+        el("div", { style: "display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;" }, [
+          el("strong", {}, mc.title),
+          el("span", { class: "pill" }, mc.epistemic_tag || "FACT")
+        ]),
+        el("p", {}, mc.vignette),
+        el("div", { class: "callout" }, [el("strong", {}, "Theme Interaction: "), mc.theme_interactions]),
+        el("div", { class: "conf-row" }, mc.tagged_theme_ids.map(tid => {
+          const th = cft.themes.find(x => x.id === tid);
+          const key = mc.id + "::" + tid;
+          const seen = STATE.visitedCft.includes(key);
+          return el("button", {
+            type: "button",
+            class: "btn" + (seen ? " primary" : ""),
+            onclick: () => {
+              if (!STATE.visitedCft.includes(key)) { STATE.visitedCft.push(key); saveState(); }
+              window.__primerSelectedTheme = tid;
+              renderAll();
+            }
+          }, (seen ? "✓ " : "") + (th ? th.title : tid));
+        })),
+        el("div", { class: "receipt" }, "Receipts: " + (mc.receipts || []).join(", "))
+      ]);
+      if (mc.lens_commentaries && mc.lens_commentaries.length) {
+        box.appendChild(el("details", { class: "lvl2" }, [
+          el("summary", {}, "Compare " + mc.lens_commentaries.length + " lens interpretations"),
+          el("ul", {}, mc.lens_commentaries.map(lc => el("li", {}, [el("strong", {}, lc.lens_name + ": "), lc.interpretation])))
+        ]));
+      }
+      return box;
+    }));
+    cftCard.appendChild(caseGrid);
+
+    const sac = cft.schema_assembly_challenge;
+    cftCard.appendChild(el("div", { class: "callout ok", style: "margin-top:12px;" }, [
+      el("strong", {}, "Schema Assembly Challenge (Transfer Scenario): "),
+      sac.novel_scenario,
+      el("details", { class: "lvl2" }, [
+        el("summary", {}, "Reveal Expert Assembly Rubric (Themes: " + sac.required_theme_ids.join(", ") + ")"),
+        el("p", {}, sac.expert_rubric)
+      ])
+    ]));
+    elements.push(cftCard);
+
+    // Term Ledger & Figure Audit & Argument Chains
+    const evCard = el("section", { class: "card", id: "sec-evidence" }, [
+      el("h2", {}, ["Pass 2 Evidence: Term Boundaries, Figure Audit & Argument Chains"]),
+      el("h3", {}, "Adler Rule 5 Term Ledger (Click Term to Park in Unread Queue)"),
+      el("div", { class: "table-wrap" }, el("table", {}, [
+        el("thead", {}, el("tr", {}, [el("th", {}, "Source Term"), el("th", {}, "Canonical Concept"), el("th", {}, "Confusable With"), el("th", {}, "Exact Boundary")])),
+        el("tbody", {}, p2.term_ledger.map(t => el("tr", {}, [
+          el("td", {}, el("button", { type: "button", class: "btn", onclick: () => addUnreadTerm(t.source_term) }, t.source_term + " +Queue")),
+          el("td", {}, t.canonical_concept),
+          el("td", {}, t.confusable_with),
+          el("td", {}, t.boundary_distinction)
+        ])))
+      ])),
+      el("h3", {}, "Keshav Pass 2 Figure / Benchmark Claim Audit"),
+      el("div", { class: "table-wrap" }, el("table", {}, [
+        el("thead", {}, el("tr", {}, [el("th", {}, "Artifact"), el("th", {}, "Claim"), el("th", {}, "Controls / Axes Check"), el("th", {}, "Verdict"), el("th", {}, "Receipt")])),
+        el("tbody", {}, p2.figure_claim_audit.map(fa => el("tr", {}, [
+          el("td", {}, fa.artifact_id),
+          el("td", {}, fa.claim),
+          el("td", {}, fa.checks),
+          el("td", {}, el("span", { class: "pill " + (fa.verdict === "supported" ? "ok" : "warn") }, fa.verdict)),
+          el("td", { class: "receipt" }, fa.receipt)
+        ])))
+      ])),
+      el("h3", {}, "Adler Argument Chains"),
+      el("div", { class: "grid-2" }, p2.argument_chains.map(ac =>
+        el("div", { class: "subgoal-box" }, [
+          el("strong", {}, ac.title),
+          el("p", {}, [el("strong", {}, "Proposition: "), ac.proposition]),
+          el("div", { class: "sub" }, "Premises: " + ac.premises.join(" -> ")),
+          el("div", { class: "sub" }, "Mechanism: " + ac.inference_mechanism),
+          el("div", { class: "receipt" }, ac.receipts.join(", ")),
+          ac.deferred_proof ? el("details", { class: "lvl2" }, [
+            el("summary", {}, ac.deferred_proof_label || "Formal derivation / trace breakdown"),
+            el("p", {}, ac.deferred_proof)
+          ]) : null
+        ])
+      ))
+    ]);
+    elements.push(evCard);
+
+    // Subgoal Ladder
+    const lad = DATA.subgoal_ladder;
+    const ladCard = el("section", { class: "card", id: "sec-subgoals" }, [
+      el("h2", {}, ["Subgoal-Labeled Backward-Faded Ladder", el("span", { class: "pill accent" }, STATE.expertise + " View")]),
+      el("div", { class: "conf-row" }, lad.subgoals.map(sg =>
+        el("span", { class: "pill", title: sg.applicability_condition }, sg.id + ": " + sg.functional_label)
+      ))
+    ]);
+    lad.stages.forEach(st => {
+      if (STATE.expertise === "EXPERT" && st.mode === "FULL_WORKED_EXAMPLE") {
+        ladCard.appendChild(el("details", { class: "lvl2" }, [
+          el("summary", {}, "Stage " + st.stage_num + " (Collapsed for Expert): " + st.title),
+          el("div", {}, st.steps.map(s => el("pre", {}, "[" + s.subgoal_id + "] " + s.action_or_code + "\n// " + s.rationale)))
+        ]));
+        return;
+      }
+      const stBox = el("div", { class: "subgoal-box" }, [
+        el("div", { style: "display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;" }, [
+          el("strong", {}, "Stage " + st.stage_num + ": " + st.title),
+          el("span", { class: "pill" }, st.mode)
+        ])
+      ]);
+      st.steps.forEach((step, si) => {
+        const key = st.stage_num + "-" + si;
+        const solved = STATE.subgoalSolved[key];
+        const row = el("div", { style: "margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);" }, [
+          el("span", { class: "pill accent" }, step.subgoal_id),
+          " ",
+          el("code", {}, step.action_or_code),
+          el("div", { class: "sub" }, step.rationale)
+        ]);
+        if (step.self_repair_hint) {
+          row.appendChild(el("details", { class: "lvl2" }, [
+            el("summary", {}, "Wait — I don't see why this step follows"),
+            el("p", {}, step.self_repair_hint)
+          ]));
+        }
+        if (step.faded) {
+          row.appendChild(el("div", { class: "callout warn" }, [
+            el("div", {}, [el("strong", {}, "Predict Faded Step: "), step.anticipative_prompt || "Supply missing invariant step."]),
+            step.anchored_invariant ? el("div", { class: "sub" }, "Anchored Invariant: " + step.anchored_invariant) : null
+          ]));
+          if (step.structured_choices && step.structured_choices.length) {
+            const cRow = el("div", { class: "conf-row" });
+            step.structured_choices.forEach(ch => {
+              cRow.appendChild(el("button", {
+                type: "button",
+                class: "btn" + (solved === ch ? " primary" : ""),
+                onclick: () => { STATE.subgoalSolved[key] = ch; saveState(); renderAll(); }
+              }, ch));
+            });
+            row.appendChild(cRow);
+          } else {
+            row.appendChild(el("button", {
+              type: "button",
+              class: "btn primary",
+              onclick: () => { STATE.subgoalSolved[key] = "revealed"; saveState(); renderAll(); }
+            }, solved ? "Solution Shown" : "Compare Against Expert Step"));
+          }
+          if (solved) {
+            row.appendChild(el("div", { class: "callout ok" }, [el("strong", {}, "Expert Step: "), step.solution || step.action_or_code]));
+          }
+        }
+        stBox.appendChild(row);
+      });
+      ladCard.appendChild(stBox);
+    });
+    elements.push(ladCard);
+    return elements;
+  }
+
+  function renderPass3() {
+    const p3 = DATA.pass3_rebuild;
+    const p2 = DATA.pass2_evidence;
+    const elements = [];
+
+    const reb = el("section", { class: "card", id: "sec-pass3" }, [
+      el("h2", {}, ["Pass 3: Clean-Room Rebuild & Assumption Break Tests"]),
+      el("div", { class: "grid-2" }, [
+        el("div", { class: "subgoal-box" }, [
+          el("strong", {}, "Explicit & Implicit Assumptions"),
+          el("ul", {}, (p3.explicit_assumptions || []).map(a => el("li", {}, "[Explicit] " + a)).concat((p3.implicit_assumptions || []).map(a => el("li", {}, "[Implicit] " + a))))
+        ]),
+        el("div", { class: "subgoal-box" }, [
+          el("strong", {}, "Core Invariants & Solved vs Open"),
+          el("ul", {}, (p3.invariants || []).map(i => el("li", {}, "[Invariant] " + i)).concat((p2.solved_vs_open.unsolved || []).map(u => el("li", {}, "[OPEN GAP] " + u))))
+        ])
+      ]),
+      el("h3", {}, "What Breaks If Assumption Fails"),
+      el("div", { class: "table-wrap" }, el("table", {}, [
+        el("thead", {}, el("tr", {}, [el("th", {}, "Assumption"), el("th", {}, "Failure Mode")])),
+        el("tbody", {}, (p3.assumption_break_tests || []).map(a => el("tr", {}, [el("td", {}, a.assumption), el("td", {}, a.failure_mode)])))
+      ]))
+    ]);
+    elements.push(reb);
+
+    if (p3.syntopical_matrix && (p3.syntopical_matrix.issues || []).length) {
+      const syn = p3.syntopical_matrix;
+      let realOnly = !!window.__primerRealOnly;
+      const synCard = el("section", { class: "card", id: "sec-syntopical" }, [
+        el("h2", {}, ["Syntopical Conflict Matrix", el("span", { class: "pill" }, "Adler Multi-Source Dialectic")]),
+        el("div", { class: "conf-row" }, [
+          el("button", { type: "button", class: "btn" + (!realOnly ? " primary" : ""), onclick: () => { window.__primerRealOnly = false; renderAll(); } }, "All Issues"),
+          el("button", { type: "button", class: "btn" + (realOnly ? " primary" : ""), onclick: () => { window.__primerRealOnly = true; renderAll(); } }, "Real Conflicts Only")
+        ])
+      ]);
+      const issues = realOnly ? syn.issues.filter(i => i.conflict_type === "REAL_CONFLICT") : syn.issues;
+      synCard.appendChild(el("div", { class: "table-wrap" }, el("table", {}, [
+        el("thead", {}, el("tr", {}, [el("th", {}, "Neutral Question"), el("th", {}, "Type"), el("th", {}, "Positions"), el("th", {}, "Fault Line")])),
+        el("tbody", {}, issues.map(i => el("tr", {}, [
+          el("td", {}, i.neutral_question),
+          el("td", {}, el("span", { class: "pill " + (i.conflict_type === "REAL_CONFLICT" ? "danger" : "warn") }, i.conflict_type)),
+          el("td", {}, Object.entries(i.positions || {}).map(([k, v]) => k + ": " + v).join(" | ")),
+          el("td", {}, i.fault_line)
+        ])))
+      ])));
+      elements.push(synCard);
+    }
+
+    // Embedded FSRS Flashcard Deck
+    const fsrsCard = el("section", { class: "card", id: "sec-fsrs" }, [
+      el("h2", {}, ["Inline FSRS Recall Deck", el("span", { class: "pill accent" }, (DATA.flashcards || []).length + " Atomic Cards")]),
+      el("p", { class: "sub" }, "Intervals schedule locally in browser storage (FSRS stability/difficulty). Export anytime.")
+    ]);
+    (DATA.flashcards || []).forEach(fc => {
+      fsrsCard.appendChild(el("inline-flashcard", { "card-id": fc.id }));
+    });
+    elements.push(fsrsCard);
+
+    // Synced Dual-Host Debate Audio Player
+    const pod = DATA.podcast;
+    const podCard = el("section", { class: "card", id: "sec-podcast" }, [
+      el("h2", {}, ["Adversarial Debate Audio + Scannable Cards", el("span", { class: "pill" }, "Anti-Transience Paired")]),
+      el("p", { class: "sub" }, "Use Web Speech offline synthesizer OR sibling podcast.mp3 if generated. Every turn stays anchored to a permanent takeaway card.")
+    ]);
+    const hasAudio = !!(DATA._runtime && DATA._runtime.has_podcast_mp3);
+    if (hasAudio) {
+      const audioEl = el("audio", { controls: "controls", src: "podcast.mp3", style: "width:100%;margin-bottom:8px;" });
+      podCard.appendChild(audioEl);
+    }
+
+    const playBtn = el("button", { type: "button", class: "btn primary" }, "Speak Debate (Offline Browser TTS)");
+    const stopBtn = el("button", { type: "button", class: "btn" }, "Stop Audio");
+    let speaking = false;
+    function stopSpeech() {
+      speaking = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      podCard.querySelectorAll(".turn-row").forEach(r => r.classList.remove("active-turn"));
+    }
+    stopBtn.addEventListener("click", stopSpeech);
+    playBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeech();
+      speaking = true;
+      const turns = pod.turns || [];
+      let idx = 0;
+      function next() {
+        if (!speaking || idx >= turns.length) { stopSpeech(); return; }
+        const t = turns[idx];
+        const row = podCard.querySelector('[data-turn-idx="' + idx + '"]');
+        podCard.querySelectorAll(".turn-row").forEach(r => r.classList.remove("active-turn"));
+        if (row) row.classList.add("active-turn");
+        const u = new SpeechSynthesisUtterance(t.spoken_text || t.text);
+        u.pitch = t.speaker === "Skeptic" ? 1.12 : 0.92;
+        u.rate = 1.08;
+        u.onend = () => { idx += 1; next(); };
+        window.speechSynthesis.speak(u);
+      }
+      next();
+    });
+    podCard.appendChild(el("div", { class: "conf-row" }, [playBtn, stopBtn]));
+    (pod.turns || []).forEach((t, ti) => {
+      podCard.appendChild(el("div", { class: "turn-row", "data-turn-idx": String(ti) }, [
+        el("div", {}, [el("strong", {}, t.speaker + ": "), t.text]),
+        el("div", { class: "callout ok", style: "margin-top:6px;" }, [el("strong", {}, "Takeaway Card: "), t.takeaway_card])
+      ]));
+    });
+    elements.push(podCard);
+
+    const diagCard = renderDiagnosticCard();
+    elements.push(diagCard);
+    return elements;
+  }
+
+  function renderDiagnosticCard() {
+    const m = computeMastery();
+    const missed = (DATA.pretests || []).filter(pt => STATE.pretests[pt.id] && STATE.pretests[pt.id].submitted && !STATE.pretests[pt.id].correct);
+    return el("section", { class: "card", id: "sec-diagnostic" }, [
+      el("h2", {}, ["Diagnostic Mastery Report", el("span", { class: "pill ok" }, m.score + "% Complete")]),
+      el("div", { class: "grid-3" }, [
+        el("div", { class: "subgoal-box" }, [el("strong", {}, "Pretest Accuracy"), el("div", {}, m.preCorrect + "/" + m.preTotal + " correct (" + m.preDone + " answered)")]),
+        el("div", { class: "subgoal-box" }, [el("strong", {}, "Faded Subgoals"), el("div", {}, m.subDone + "/" + m.subTotal + " solved")]),
+        el("div", { class: "subgoal-box" }, [el("strong", {}, "FSRS Recall Queue"), el("div", {}, m.cardsDone + "/" + m.cardsTotal + " cards rated")])
+      ]),
+      missed.length
+        ? el("div", { class: "callout warn" }, [
+            el("strong", {}, "Jump Back to Missed Concepts: "),
+            el("div", { class: "conf-row" }, missed.map(pt =>
+              el("button", { type: "button", class: "btn", onclick: () => {
+                STATE.pass = "1"; saveState(); renderAll();
+                const node = document.getElementById("pretest-" + pt.id);
+                if (node) node.scrollIntoView({ behavior: "smooth" });
+              }}, pt.target_concept)
+            ))
+          ])
+        : el("div", { class: "callout ok" }, "Zero unresolved pretest misconceptions logged yet.")
+    ]);
+  }
+
+  function renderAll() {
+    const root = document.getElementById("app-root");
+    root.innerHTML = "";
+    const p = STATE.pass;
+
+    if (p === "1" || p === "all") {
+      root.appendChild(renderStage0());
+      renderOrganizerAndPass1().forEach(n => root.appendChild(n));
+      root.appendChild(renderContrastingCases());
+      root.appendChild(renderPretests());
+    }
+    if (p === "2" || p === "all") {
+      const d = renderDiagrams();
+      if (d) root.appendChild(d);
+      renderCFTAndPass2().forEach(n => root.appendChild(n));
+    }
+    if (p === "3" || p === "all") {
+      renderPass3().forEach(n => root.appendChild(n));
+    }
+    updateMasteryPill();
+    renderUnreadDrawer();
+  }
+
+  document.getElementById("primer-title").textContent = DATA.meta.title;
+  document.getElementById("primer-subtitle").textContent =
+    DATA.meta.domain_mode.toUpperCase() + " · " + DATA.meta.domain_structure + " · Source: " + DATA.meta.source_root;
+  document.getElementById("expertise-select").value = STATE.expertise;
+  document.getElementById("expertise-select").addEventListener("change", (e) => {
+    STATE.expertise = e.target.value;
+    saveState();
+    renderAll();
+  });
+  document.getElementById("superficial-toggle").addEventListener("change", (e) => {
+    document.body.classList.toggle("superficial-mode", e.target.checked);
+  });
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    applyTheme(STATE.theme === "dark" ? "light" : "dark");
+    saveState();
+  });
+  document.getElementById("unread-drawer-btn").addEventListener("click", () => {
+    document.getElementById("unread-drawer").classList.toggle("hidden");
+  });
+  document.getElementById("close-drawer-btn").addEventListener("click", () => {
+    document.getElementById("unread-drawer").classList.add("hidden");
+  });
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    if (btn.getAttribute("data-pass") === STATE.pass) btn.classList.add("active");
+    else btn.classList.remove("active");
+    btn.addEventListener("click", () => {
+      STATE.pass = btn.getAttribute("data-pass");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      saveState();
+      renderAll();
+    });
+  });
+  document.addEventListener("primer:fsrs-updated", () => {
+    updateMasteryPill();
+    const diag = document.getElementById("sec-diagnostic");
+    if (diag && diag.parentNode) {
+      diag.parentNode.replaceChild(renderDiagnosticCard(), diag);
+    }
+  });
+
+  applyTheme(STATE.theme || "light");
+  renderAll();
+})();
+</script>
+</body>
+</html>
