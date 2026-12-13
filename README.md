@@ -2,10 +2,10 @@
 
 > **Turn thousands of lines of sprawling repos, research dumps, and papers into a validated, interactive rapid-learning package — not another wall-of-text summary.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B%20stdlib-blue)
 ![Offline HTML](https://img.shields.io/badge/HTML-Single%20File%20%7C%20Zero%20CDN-teal)
-[![CI Workflow](https://img.shields.io/badge/CI-GitHub%20Actions-black)](.github/workflows/ci.yml)
+[![Primer CI](https://github.com/StealthTensor/primer/actions/workflows/ci.yml/badge.svg)](https://github.com/StealthTensor/primer/actions/workflows/ci.yml)
 
 AI agents are great at producing 5,000-line research corpora — and humans are terrible at absorbing 5,000 lines linearly. Most summaries fail too: passive prose decays fast, RSVP speed-reading breaks re-fixations on dense jargon, and raw audio alone violates working-memory transience limits.
 
@@ -78,7 +78,7 @@ flowchart LR
 ### 1. Install Globally Across Every AI Agent
 
 ```bash
-git clone https://github.com/<your-username>/primer.git ~/.agents/skills/primer
+git clone https://github.com/StealthTensor/primer.git ~/.agents/skills/primer
 python3 ~/.agents/skills/primer/scripts/install_global.py
 ```
 
@@ -160,4 +160,4 @@ Core dependencies: **Python 3.10+ standard library**. Optional enhancements: `gr
 
 ## License
 
-[MIT](LICENSE)
+[GNU General Public License v3.0](LICENSE)
