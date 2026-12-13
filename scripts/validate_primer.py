@@ -38,8 +38,36 @@ def validate_ir(ir: dict[str, Any], source_root: Path | None = None) -> tuple[bo
     meta = ir.get("meta") or {}
     expertise = meta.get("target_expertise", "INTERMEDIATE")
 
+    # Structural schema invariants (G00 integrated cleanly into G01/G02 + explicit check)
+    schema_errs: list[str] = []
+    if ir.get("schema_version") != "1.0":
+        schema_errs.append("schema_version must be '1.0'")
+    if not re.match(r"^[a-z0-9][a-z0-9_-]{1,63}$", str(meta.get("id", ""))):
+        schema_errs.append("meta.id must match ^[a-z0-9][a-z0-9_-]{1,63}$")
+    if meta.get("domain_mode") not in {"research", "codebase", "mixed"}:
+        schema_errs.append("meta.domain_mode must be research|codebase|mixed")
+    if meta.get("domain_structure") not in {"ILL_STRUCTURED", "WELL_STRUCTURED", "MIXED"}:
+        schema_errs.append("meta.domain_structure must be ILL_STRUCTURED|WELL_STRUCTURED|MIXED")
+    if expertise not in {"NOVICE", "INTERMEDIATE", "EXPERT"}:
+        schema_errs.append("meta.target_expertise must be NOVICE|INTERMEDIATE|EXPERT")
+    for req_key in (
+        "stage0_calibration",
+        "advance_organizer",
+        "pass1_skeleton",
+        "contrasting_cases",
+        "pretests",
+        "cft_landscape",
+        "pass2_evidence",
+        "subgoal_ladder",
+        "pass3_rebuild",
+        "flashcards",
+        "podcast",
+    ):
+        if req_key not in ir:
+            schema_errs.append(f"missing top-level required key '{req_key}'")
+
     # G01_ADVANCE_ORGANIZER
-    f01: list[str] = []
+    f01: list[str] = list(schema_errs)
     ao = ir.get("advance_organizer") or {}
     if len((ao.get("expository_backbone") or "").strip()) < 20:
         f01.append("advance_organizer.expository_backbone must be >= 20 chars")

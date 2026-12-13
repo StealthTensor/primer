@@ -104,6 +104,8 @@ def detect_tts_backend() -> str | None:
         return "piper-bin"
     if shutil.which("edge-tts"):
         return "edge-tts"
+    if shutil.which("uvx"):
+        return "uvx-edge-tts"
     return None
 
 
@@ -125,11 +127,12 @@ def synthesize_audio(manifest_path: Path, out_audio: Path, backend: str | None =
         for idx, t in enumerate(turns, 1):
             spoken = t["spoken_text"]
             speaker = t["speaker"]
-            if chosen == "edge-tts":
+            if chosen in {"edge-tts", "uvx-edge-tts"}:
                 voice = "en-US-AndrewMultilingualNeural" if speaker == "Architect" else "en-US-AvaMultilingualNeural"
                 part = tmp_dir / f"part_{idx:03d}.mp3"
+                cmd = ["edge-tts"] if chosen == "edge-tts" else ["uvx", "edge-tts"]
                 proc = subprocess.run(
-                    ["edge-tts", "--voice", voice, "--text", spoken, "--write-media", str(part)],
+                    cmd + ["--voice", voice, "--text", spoken, "--write-media", str(part)],
                     capture_output=True,
                     text=True,
                     check=False,
@@ -191,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("ir_file", help="Path to primer.ir.json")
     parser.add_argument("--out-dir", required=True, help="Output directory")
     parser.add_argument("--audio", action="store_true", help="Attempt TTS synthesis to podcast.mp3")
-    parser.add_argument("--backend", choices=["kokoro_onnx", "piper", "piper-bin", "edge-tts"], help="Override TTS backend")
+    parser.add_argument("--backend", choices=["kokoro_onnx", "piper", "piper-bin", "edge-tts", "uvx-edge-tts"], help="Override TTS backend")
     args = parser.parse_args(argv)
 
     ir = read_json(Path(args.ir_file))

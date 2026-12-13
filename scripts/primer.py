@@ -114,8 +114,19 @@ def cmd_anki(args: argparse.Namespace) -> int:
 def cmd_verify(args: argparse.Namespace) -> int:
     node_bin = shutil.which("node") or "/home/stealthtensor/.nvm/versions/node/v25.6.1/bin/node"
     verifier = SCRIPT_DIR / "verify_browser.mjs"
-    proc = subprocess.run([node_bin, str(verifier), args.html_file], check=False)
+    cmd = [node_bin, str(verifier), args.html_file]
+    if args.screenshot:
+        cmd.extend(["--screenshot", args.screenshot])
+    proc = subprocess.run(cmd, check=False)
     return proc.returncode
+
+
+def cmd_install_global(args: argparse.Namespace) -> int:
+    from install_global import install_global
+    res = install_global(Path(args.home), dry_run=args.dry_run)
+    print(f"Linked: {len(res['linked'])} | Already linked: {len(res['already_linked'])} | Skipped: {len(res['skipped'])}")
+    print(f"agy skills.json: {res['agy_manifest'][0]} | CLI wrapper: {res['cli_wrapper'][0]}")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -139,14 +150,14 @@ def main(argv: list[str] | None = None) -> int:
     p_build.add_argument("--source-root")
     p_build.add_argument("--skip-validate", action="store_true")
     p_build.add_argument("--audio", action="store_true")
-    p_build.add_argument("--backend", choices=["kokoro_onnx", "piper", "piper-bin", "edge-tts"])
+    p_build.add_argument("--backend", choices=["kokoro_onnx", "piper", "piper-bin", "edge-tts", "uvx-edge-tts"])
     p_build.set_defaults(func=cmd_build)
 
     p_pod = sub.add_parser("podcast", help="Compile podcast script and optional MP3")
     p_pod.add_argument("ir_file")
     p_pod.add_argument("--out-dir", required=True)
     p_pod.add_argument("--audio", action="store_true")
-    p_pod.add_argument("--backend", choices=["kokoro_onnx", "piper", "piper-bin", "edge-tts"])
+    p_pod.add_argument("--backend", choices=["kokoro_onnx", "piper", "piper-bin", "edge-tts", "uvx-edge-tts"])
     p_pod.set_defaults(func=cmd_podcast)
 
     p_anki = sub.add_parser("anki", help="Export flashcards to Anki .apkg")
@@ -156,7 +167,13 @@ def main(argv: list[str] | None = None) -> int:
 
     p_ver = sub.add_parser("verify", help="Run headless Chromium checks on primer.html")
     p_ver.add_argument("html_file")
+    p_ver.add_argument("--screenshot", help="Optional output folder for preview screenshots")
     p_ver.set_defaults(func=cmd_verify)
+
+    p_inst = sub.add_parser("install-global", help="Symlink primer globally across all agent skill directories")
+    p_inst.add_argument("--home", default=str(Path.home()))
+    p_inst.add_argument("--dry-run", action="store_true")
+    p_inst.set_defaults(func=cmd_install_global)
 
     args = parser.parse_args(argv)
     return args.func(args)

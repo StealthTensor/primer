@@ -322,6 +322,8 @@ body.superficial-mode details.lvl2 { display: none; }
         <input type="checkbox" id="superficial-toggle"> No-Interrupt Scan
       </label>
       <button class="btn" id="unread-drawer-btn" type="button">Unread Queue (<span id="unread-count">0</span>)</button>
+      <button class="btn" id="export-progress-btn" type="button" title="Download local study progress & FSRS schedule">Export State</button>
+      <button class="btn" id="reset-progress-btn" type="button" title="Reset local answers and FSRS intervals">Reset</button>
       <button class="btn" id="theme-toggle" type="button">Dark</button>
       <span class="pill accent" id="mastery-pill">0% Mastery</span>
     </div>
@@ -333,6 +335,7 @@ body.superficial-mode details.lvl2 { display: none; }
   <button class="tab-btn" data-pass="2" type="button">Pass 2: Mechanisms, CFT &amp; Trace</button>
   <button class="tab-btn" data-pass="3" type="button">Pass 3: Rebuild, FSRS &amp; Debate</button>
   <button class="tab-btn" data-pass="all" type="button">All Passes</button>
+  <input id="forage-search" type="search" placeholder="Filter terms, cases, cards..." aria-label="Filter primer content" style="margin-left:auto;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:0.84rem;min-width:210px;">
 </nav>
 
 <main class="container" id="app-root"></main>
@@ -913,9 +916,13 @@ body.superficial-mode details.lvl2 { display: none; }
     });
     cftCard.appendChild(themeBar);
 
-    const filteredCases = selectedTheme === "ALL"
-      ? cft.mini_cases
-      : cft.mini_cases.filter(mc => mc.tagged_theme_ids.includes(selectedTheme));
+    const searchQ = (window.__primerSearch || "").trim().toLowerCase();
+    const filteredCases = cft.mini_cases.filter(mc => {
+      const themeOk = selectedTheme === "ALL" || mc.tagged_theme_ids.includes(selectedTheme);
+      if (!themeOk) return false;
+      if (!searchQ) return true;
+      return (mc.title + " " + mc.vignette + " " + mc.theme_interactions).toLowerCase().includes(searchQ);
+    });
 
     const caseGrid = el("div", { class: "grid-2" }, filteredCases.map(mc => {
       const box = el("div", { class: "subgoal-box" }, [
@@ -963,12 +970,15 @@ body.superficial-mode details.lvl2 { display: none; }
     elements.push(cftCard);
 
     // Term Ledger & Figure Audit & Argument Chains
+    const filteredTerms = searchQ
+      ? p2.term_ledger.filter(t => (t.source_term + " " + t.canonical_concept + " " + t.boundary_distinction).toLowerCase().includes(searchQ))
+      : p2.term_ledger;
     const evCard = el("section", { class: "card", id: "sec-evidence" }, [
       el("h2", {}, ["Pass 2 Evidence: Term Boundaries, Figure Audit & Argument Chains"]),
       el("h3", {}, "Adler Rule 5 Term Ledger (Click Term to Park in Unread Queue)"),
       el("div", { class: "table-wrap" }, el("table", {}, [
         el("thead", {}, el("tr", {}, [el("th", {}, "Source Term"), el("th", {}, "Canonical Concept"), el("th", {}, "Confusable With"), el("th", {}, "Exact Boundary")])),
-        el("tbody", {}, p2.term_ledger.map(t => el("tr", {}, [
+        el("tbody", {}, filteredTerms.map(t => el("tr", {}, [
           el("td", {}, el("button", { type: "button", class: "btn", onclick: () => addUnreadTerm(t.source_term) }, t.source_term + " +Queue")),
           el("td", {}, t.canonical_concept),
           el("td", {}, t.confusable_with),
@@ -1123,11 +1133,28 @@ body.superficial-mode details.lvl2 { display: none; }
     }
 
     // Embedded FSRS Flashcard Deck
+    const fsrsQ = (window.__primerSearch || "").trim().toLowerCase();
+    const visibleCards = fsrsQ
+      ? (DATA.flashcards || []).filter(fc => (fc.front + " " + fc.back + " " + fc.principle_tag).toLowerCase().includes(fsrsQ))
+      : (DATA.flashcards || []);
+    const copyHashcardsBtn = el("button", {
+      type: "button",
+      class: "btn",
+      onclick: () => {
+        const md = (DATA.flashcards || []).map(fc =>
+          (fc.card_type === "cloze" ? "C: " : "Q: ") + fc.front + "\nA: " + fc.back + " [" + fc.principle_tag + " | " + fc.receipt + "]"
+        ).join("\n\n");
+        if (navigator.clipboard) navigator.clipboard.writeText(md).then(() => { copyHashcardsBtn.textContent = "Copied hashcards!"; setTimeout(() => { copyHashcardsBtn.textContent = "Copy hashcards.md"; }, 1600); });
+      }
+    }, "Copy hashcards.md");
     const fsrsCard = el("section", { class: "card", id: "sec-fsrs" }, [
-      el("h2", {}, ["Inline FSRS Recall Deck", el("span", { class: "pill accent" }, (DATA.flashcards || []).length + " Atomic Cards")]),
+      el("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;" }, [
+        el("h2", { style: "margin:0;" }, ["Inline FSRS Recall Deck", el("span", { class: "pill accent" }, visibleCards.length + " Atomic Cards")]),
+        copyHashcardsBtn
+      ]),
       el("p", { class: "sub" }, "Intervals schedule locally in browser storage (FSRS stability/difficulty). Export anytime.")
     ]);
-    (DATA.flashcards || []).forEach(fc => {
+    visibleCards.forEach(fc => {
       fsrsCard.appendChild(el("inline-flashcard", { "card-id": fc.id }));
     });
     elements.push(fsrsCard);
@@ -1144,6 +1171,11 @@ body.superficial-mode details.lvl2 { display: none; }
       podCard.appendChild(audioEl);
     }
 
+    let speechRate = Number(window.__primerSpeechRate || 1.1);
+    const rateSelect = el("select", {
+      "aria-label": "Debate speech speed",
+      onchange: (e) => { speechRate = Number(e.target.value); window.__primerSpeechRate = speechRate; }
+    }, [1.0, 1.15, 1.3, 1.5].map(r => el("option", { value: String(r), selected: r === speechRate ? "selected" : null }, r + "x Speed")));
     const playBtn = el("button", { type: "button", class: "btn primary" }, "Speak Debate (Offline Browser TTS)");
     const stopBtn = el("button", { type: "button", class: "btn" }, "Stop Audio");
     let speaking = false;
@@ -1152,31 +1184,33 @@ body.superficial-mode details.lvl2 { display: none; }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       podCard.querySelectorAll(".turn-row").forEach(r => r.classList.remove("active-turn"));
     }
+    function speakTurn(idx) {
+      if (!("speechSynthesis" in window)) return;
+      const turns = pod.turns || [];
+      if (idx < 0 || idx >= turns.length) { stopSpeech(); return; }
+      const t = turns[idx];
+      const row = podCard.querySelector('[data-turn-idx="' + idx + '"]');
+      podCard.querySelectorAll(".turn-row").forEach(r => r.classList.remove("active-turn"));
+      if (row) row.classList.add("active-turn");
+      const u = new SpeechSynthesisUtterance(t.spoken_text || t.text);
+      u.pitch = t.speaker === "Skeptic" ? 1.12 : 0.92;
+      u.rate = speechRate;
+      u.onend = () => { if (speaking) speakTurn(idx + 1); else podCard.querySelectorAll(".turn-row").forEach(r => r.classList.remove("active-turn")); };
+      window.speechSynthesis.speak(u);
+    }
     stopBtn.addEventListener("click", stopSpeech);
     playBtn.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
       stopSpeech();
       speaking = true;
-      const turns = pod.turns || [];
-      let idx = 0;
-      function next() {
-        if (!speaking || idx >= turns.length) { stopSpeech(); return; }
-        const t = turns[idx];
-        const row = podCard.querySelector('[data-turn-idx="' + idx + '"]');
-        podCard.querySelectorAll(".turn-row").forEach(r => r.classList.remove("active-turn"));
-        if (row) row.classList.add("active-turn");
-        const u = new SpeechSynthesisUtterance(t.spoken_text || t.text);
-        u.pitch = t.speaker === "Skeptic" ? 1.12 : 0.92;
-        u.rate = 1.08;
-        u.onend = () => { idx += 1; next(); };
-        window.speechSynthesis.speak(u);
-      }
-      next();
+      speakTurn(0);
     });
-    podCard.appendChild(el("div", { class: "conf-row" }, [playBtn, stopBtn]));
+    podCard.appendChild(el("div", { class: "conf-row" }, [playBtn, stopBtn, rateSelect]));
     (pod.turns || []).forEach((t, ti) => {
       podCard.appendChild(el("div", { class: "turn-row", "data-turn-idx": String(ti) }, [
-        el("div", {}, [el("strong", {}, t.speaker + ": "), t.text]),
+        el("div", { style: "display:flex;justify-content:space-between;align-items:flex-start;gap:8px;" }, [
+          el("div", {}, [el("strong", {}, t.speaker + ": "), t.text]),
+          el("button", { type: "button", class: "btn", onclick: () => { stopSpeech(); speaking = false; speakTurn(ti); } }, "Speak")
+        ]),
         el("div", { class: "callout ok", style: "margin-top:6px;" }, [el("strong", {}, "Takeaway Card: "), t.takeaway_card])
       ]));
     });
@@ -1256,6 +1290,30 @@ body.superficial-mode details.lvl2 { display: none; }
   });
   document.getElementById("close-drawer-btn").addEventListener("click", () => {
     document.getElementById("unread-drawer").classList.add("hidden");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.getElementById("unread-drawer").classList.add("hidden");
+  });
+  document.getElementById("forage-search").addEventListener("input", (e) => {
+    window.__primerSearch = e.target.value;
+    renderAll();
+  });
+  document.getElementById("export-progress-btn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (DATA.meta.id || "primer") + "-progress.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  document.getElementById("reset-progress-btn").addEventListener("click", () => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    Object.assign(STATE, {
+      stage0Answers: {}, effortRating: 5, pretests: {}, contrastRevealed: {},
+      visitedCft: [], subgoalSolved: {}, diagramStep: {}, unreadTerms: [], fsrs: {}
+    });
+    saveState();
+    renderAll();
   });
   document.querySelectorAll(".tab-btn").forEach(btn => {
     if (btn.getAttribute("data-pass") === STATE.pass) btn.classList.add("active");

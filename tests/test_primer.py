@@ -15,6 +15,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from primer_lib import verify_receipt
+from install_global import install_global
 from render_brief import compile_brief_md, compile_hashcards_md
 from render_html import render_html
 from render_podcast import compile_podcast_artifacts, normalize_for_tts
@@ -558,6 +559,33 @@ class TestPrimerSkill(unittest.TestCase):
             self.assertTrue(verify_receipt("doc.md:1-3", root)[0])
             self.assertFalse(verify_receipt("doc.md:1-9", root)[0])
             self.assertTrue(verify_receipt("INFERENCE: derived", root)[0])
+
+    def test_install_global_in_temp_home(self) -> None:
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_home = Path(tmp)
+            (fake_home / ".claude" / "skills").mkdir(parents=True)
+            (fake_home / ".cursor").mkdir(parents=True)
+            cfg_dir = fake_home / ".gemini" / "config"
+            cfg_dir.mkdir(parents=True)
+            (cfg_dir / "skills.json").write_text(
+                json.dumps({"entries": [{"path": str(SKILL_DIR.parent), "include_only": ["unlazy"]}]}),
+                encoding="utf-8",
+            )
+            res = install_global(fake_home, skill_dir=SKILL_DIR, dry_run=False)
+            self.assertTrue((fake_home / ".claude" / "skills" / "primer").is_symlink())
+            self.assertTrue((fake_home / ".cursor" / "skills" / "primer").is_symlink())
+            self.assertTrue((fake_home / ".local" / "bin" / "primer").exists())
+            updated = json.loads((cfg_dir / "skills.json").read_text(encoding="utf-8"))
+            self.assertIn("primer", updated["entries"][0]["include_only"])
+            self.assertEqual(res["agy_manifest"], ["updated"])
+
+    def test_schema_structural_checks(self) -> None:
+        bad = make_valid_ir()
+        bad["meta"]["id"] = "Invalid Uppercase ID!"
+        passed, gates = validate_ir(bad)
+        self.assertFalse(passed)
+        self.assertFalse(gates[0]["passed"])
 
 
 if __name__ == "__main__":

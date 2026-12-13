@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
  * Headless Chromium invariant verifier for primer.html.
- * Checks zero console/page errors, desktop+mobile horizontal overflow,
- * interactive pretest confidence gate, pass tabs, CFT filters, and FSRS cards.
+ * Usage: verify_browser.mjs <path/to/primer.html> [--screenshot <out_dir>]
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -30,9 +29,7 @@ function findPlaywrightCore() {
   for (const c of candidates) {
     try {
       return require(c);
-    } catch (_) {
-      // try next
-    }
+    } catch (_) {}
   }
   return null;
 }
@@ -61,10 +58,23 @@ function findChromiumExecutable() {
   return undefined;
 }
 
+function parseArgs(argv) {
+  let targetHtml = null;
+  let screenshotDir = null;
+  for (let i = 2; i < argv.length; i++) {
+    if (argv[i] === "--screenshot" && i + 1 < argv.length) {
+      screenshotDir = argv[++i];
+    } else if (!argv[i].startsWith("--")) {
+      targetHtml = argv[i];
+    }
+  }
+  return { targetHtml, screenshotDir };
+}
+
 async function main() {
-  const targetHtml = process.argv[2];
+  const { targetHtml, screenshotDir } = parseArgs(process.argv);
   if (!targetHtml || !fs.existsSync(targetHtml)) {
-    console.error("Usage: verify_browser.mjs <path/to/primer.html>");
+    console.error("Usage: verify_browser.mjs <path/to/primer.html> [--screenshot <out_dir>]");
     process.exit(2);
   }
 
@@ -95,7 +105,7 @@ async function main() {
 
     await page.goto(fileUrl, { waitUntil: "load" });
 
-    // Check Pass 1 render + no external http script/link leaks
+    // Check no external http script/link leaks
     const externalCount = await page.evaluate(() => {
       const scripts = [...document.querySelectorAll("script[src]")].filter(s => /^https?:/i.test(s.src));
       const links = [...document.querySelectorAll("link[href]")].filter(l => /^https?:/i.test(l.href));
@@ -104,55 +114,94 @@ async function main() {
     if (externalCount > 0) errors.push(`external CDN resources found: ${externalCount}`);
 
     // Desktop horizontal overflow check (Pass 1)
-    const deskOverflow1 = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    if (deskOverflow1) errors.push("desktop horizontal overflow on Pass 1");
+    if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) {
+      errors.push("desktop horizontal overflow on Pass 1");
+    }
 
-    // Verify pretest confidence lock blocks before option+confidence selected
-    const lockDisabledInitially = await page.locator("#sec-pretests button.btn.primary").first().isDisabled();
-    if (!lockDisabledInitially) errors.push("pretest lock button should be disabled before option+confidence");
+    // Stage-0 first-step button interaction
+    await page.locator("#sec-stage0 .conf-btn").first().click();
+    if ((await page.locator("#sec-stage0 .callout").count()) < 1) {
+      errors.push("Stage-0 calibration feedback failed to appear");
+    }
 
+    // Contrasting case diff reveal
+    await page.locator("#sec-contrast button.btn.primary").first().click();
+    if ((await page.locator("#sec-contrast .callout.ok").count()) < 1) {
+      errors.push("Contrasting case synthesis bridge failed to reveal");
+    }
+
+    // Pretest confidence lock check
+    const lockBtn = page.locator("#sec-pretests button.btn.primary").first();
+    if (!(await lockBtn.isDisabled())) errors.push("pretest lock button must be disabled before option+confidence");
     await page.locator("#sec-pretests input[type='radio']").first().check();
     await page.locator("#sec-pretests .conf-btn").first().click();
-    const lockDisabledAfter = await page.locator("#sec-pretests button.btn.primary").first().isDisabled();
-    if (lockDisabledAfter) errors.push("pretest lock button stayed disabled after selecting option+confidence");
-    await page.locator("#sec-pretests button.btn.primary").first().click();
-    const feedbackCount = await page.locator("#sec-pretests .callout").count();
-    if (feedbackCount < 1) errors.push("pretest feedback card did not render after lock");
+    if (await lockBtn.isDisabled()) errors.push("pretest lock button stayed disabled after selecting option+confidence");
+    await lockBtn.click();
+    if ((await page.locator("#sec-pretests .callout").count()) < 1) errors.push("pretest feedback failed to render");
 
-    // Switch to Pass 2 and check SVGs + CFT matrix
+    if (screenshotDir) {
+      fs.mkdirSync(screenshotDir, { recursive: true });
+      await page.screenshot({ path: path.join(screenshotDir, "preview-light.png"), fullPage: false });
+    }
+
+    // Switch to Pass 2: Diagrams, CFT filter, Subgoal faded completion
     await page.locator('.tab-btn[data-pass="2"]').click();
-    const cftCount = await page.locator("#sec-cft").count();
-    if (cftCount !== 1) errors.push("Pass 2 CFT landscape missing");
-    const svgCheck = await page.evaluate(() => {
-      const svgs = [...document.querySelectorAll("svg")];
-      return svgs.every(s => {
+    if ((await page.locator("#sec-cft").count()) !== 1) errors.push("Pass 2 CFT landscape missing");
+
+    const svgOk = await page.evaluate(() =>
+      [...document.querySelectorAll("svg")].every(s => {
         const r = s.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
-      });
-    });
-    if (!svgCheck) errors.push("zero-sized SVG detected in Pass 2");
+      })
+    );
+    if (!svgOk) errors.push("zero-sized SVG detected in Pass 2");
 
-    // Switch to Pass 3 and test FSRS <inline-flashcard> Shadow DOM flip & schedule
+    // Click CFT theme tag on a mini-case and confirm visited counter increments
+    await page.locator("#sec-cft .subgoal-box .conf-row button").first().click();
+    const cftPill = await page.locator("#sec-cft h2 .pill").textContent();
+    if (!cftPill || cftPill.startsWith("0/")) errors.push(`CFT visited counter did not increment: ${cftPill}`);
+
+    // Solve faded subgoal step if present
+    const subBtns = page.locator("#sec-subgoals .conf-row button.btn");
+    if ((await subBtns.count()) > 0) {
+      await subBtns.first().click();
+      if ((await page.locator("#sec-subgoals .callout.ok").count()) < 1) {
+        errors.push("Faded subgoal structured choice failed to reveal Expert Step");
+      }
+    }
+
+    if (screenshotDir) {
+      await page.locator("#theme-toggle").click();
+      await page.screenshot({ path: path.join(screenshotDir, "preview-dark.png"), fullPage: false });
+      await page.locator("#theme-toggle").click();
+    }
+
+    // Switch to Pass 3: FSRS & search filter
     await page.locator('.tab-btn[data-pass="3"]').click();
-    const fsrsCount = await page.locator("inline-flashcard").count();
-    if (fsrsCount < 1) errors.push("Pass 3 inline-flashcard components missing");
+    if ((await page.locator("inline-flashcard").count()) < 1) errors.push("Pass 3 inline-flashcard components missing");
     await page.locator("inline-flashcard").first().locator("#flip-btn").click();
     await page.locator("inline-flashcard").first().locator('button[data-r="3"]').click();
     const dueText = await page.locator("inline-flashcard").first().locator("#due-lbl").textContent();
     if (!dueText || !dueText.includes("Scheduled:")) errors.push(`FSRS rating failed to update label: ${dueText}`);
 
-    // Switch to All Passes and check mobile 390px overflow
+    // Test Reset clears FSRS/Pretest cleanly
+    await page.locator("#reset-progress-btn").click();
+    const afterResetText = await page.locator("#mastery-pill").textContent();
+    if (afterResetText !== "0% Active") errors.push(`Reset failed, mastery stayed: ${afterResetText}`);
+
+    // All Passes + mobile 390px overflow check
     await page.locator('.tab-btn[data-pass="all"]').click();
     await page.setViewportSize({ width: 390, height: 844 });
-    const mobOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-    if (mobOverflow) errors.push("mobile (390px) horizontal overflow detected");
+    if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)) {
+      errors.push("mobile (390px) horizontal overflow detected");
+    }
 
     if (errors.length > 0) {
       console.error("BROWSER VERIFY FAILED:");
       for (const e of errors) console.error(" - " + e);
       process.exit(1);
     }
-    console.log("BROWSER VERIFY PASS: 0 errors, offline-clean, pretest lock + Pass 1/2/3 + CFT + FSRS + 390px/1440px OK.");
+    console.log("BROWSER VERIFY PASS: 0 errors, offline-clean, Stage0 + Contrast + Pretest + CFT + Subgoals + FSRS + Reset + 390px/1440px OK.");
   } finally {
     await browser.close();
   }
