@@ -791,6 +791,7 @@ body.superficial-mode details.lvl2 { display: none; }
           const peerBtn = el("button", {
             type: "button",
             class: "btn",
+            style: "margin-top:8px;",
             onclick: () => {
               STATE.pretests[pt.id].peerOpen = !st.peerOpen;
               saveState();

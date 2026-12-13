@@ -1,0 +1,37 @@
+{
+  "title": "Verification Debate",
+  "turns": [
+    {
+      "index": 1,
+      "speaker": "Skeptic",
+      "text": "Why not just link citations to Postgres and skip extra LLM checks?",
+      "spoken_text": "Why not just link citations to Postgres and skip extra L L M checks?",
+      "takeaway_card": "Link resolution alone misses ~45% misgrounding/misquotes.",
+      "linked_section_id": ""
+    },
+    {
+      "index": 2,
+      "speaker": "Architect",
+      "text": "Because real judgments get misquoted or cited for reversed holdings.",
+      "spoken_text": "Because real judgments get misquoted or cited for reversed holdings.",
+      "takeaway_card": "Always run exact quote match + cross-family entailment.",
+      "linked_section_id": ""
+    },
+    {
+      "index": 3,
+      "speaker": "Skeptic",
+      "text": "Then why not replace code checks with one frontier judge?",
+      "spoken_text": "Then why not replace code checks with one frontier judge?",
+      "takeaway_card": "LLM verifiers cap near 69% F1 on citations.",
+      "linked_section_id": ""
+    },
+    {
+      "index": 4,
+      "speaker": "Architect",
+      "text": "Code gives certainty on IDs and quotes; LLMs only flag subtle semantics.",
+      "spoken_text": "Code gives certainty on IDs and quotes; LLMs only flag subtle semantics.",
+      "takeaway_card": "Block deterministically, flag probabilistically, require human sign-off.",
+      "linked_section_id": ""
+    }
+  ]
+}

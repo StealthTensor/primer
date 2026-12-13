@@ -1,0 +1,17 @@
+[project]
+name = "primer-skill"
+version = "1.0.0"
+description = "Cross-agent skill and compiler converting dense codebases and research folders into validated multi-modal rapid-learning primers."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+anki = ["genanki>=0.13.0"]
+tts-offline = ["kokoro-onnx>=0.4.0", "soundfile>=0.12.1"]
+tts-edge = ["edge-tts>=7.0.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

@@ -1,0 +1,43 @@
+name: Primer CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Graphviz & test runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz
+          python3 -m pip install pytest
+
+      - name: Install Playwright Chromium for browser invariants
+        run: |
+          npm install --no-save playwright-core
+          npx playwright-core install chromium
+
+      - name: Run Primer unit + Chromium browser suite
+        env:
+          PLAYWRIGHT_CORE_PATH: ${{ github.workspace }}/node_modules/playwright-core
+        run: python3 -m pytest -v tests/test_primer.py
+
+      - name: Validate and build bundled example
+        run: |
+          python3 scripts/primer.py validate examples/closed-corpus-rag/primer.ir.json --source-root examples/closed-corpus-rag/source
+          python3 scripts/primer.py build examples/closed-corpus-rag/primer.ir.json --out-dir /tmp/primer-example --source-root examples/closed-corpus-rag/source
+          node scripts/verify_browser.mjs /tmp/primer-example/primer.html
