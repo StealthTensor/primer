@@ -13,8 +13,8 @@ Core scripts require only **Python 3.10+** (standard library). Optional tools en
 
 ```bash
 python3 -m pytest -v tests/test_primer.py
-primer validate examples/closed-corpus-rag/primer.ir.json --source-root examples/closed-corpus-rag
-primer build examples/closed-corpus-rag/primer.ir.json --out-dir /tmp/primer-ci --source-root examples/closed-corpus-rag
+primer validate examples/closed-corpus-rag/primer.ir.json --source-root examples/closed-corpus-rag/source
+primer build examples/closed-corpus-rag/primer.ir.json --out-dir /tmp/primer-ci --source-root examples/closed-corpus-rag/source
 ```
 
 ## Pull Request Rules

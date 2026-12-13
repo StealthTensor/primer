@@ -587,6 +587,23 @@ class TestPrimerSkill(unittest.TestCase):
         self.assertFalse(passed)
         self.assertFalse(gates[0]["passed"])
 
+    def test_default_hidden_dot_primer_dir_and_scan_skip(self) -> None:
+        from primer import _default_out_dir
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "proj"
+            proj.mkdir()
+            (proj / "README.md").write_text("# App\n", encoding="utf-8")
+            hidden = proj / ".primer"
+            hidden.mkdir()
+            (hidden / "PRIMER.md").write_text("# Noise", encoding="utf-8")
+            ir_inside = hidden / "primer.ir.json"
+            ir_outside = proj / "primer.ir.json"
+            self.assertEqual(_default_out_dir(ir_inside, None), hidden)
+            self.assertEqual(_default_out_dir(ir_outside, None), hidden)
+            scan = build_scan_report(proj)
+            paths = [f["path"] for f in scan["files"]]
+            self.assertEqual(paths, ["README.md"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -57,6 +57,15 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0 if passed else 1
 
 
+def _default_out_dir(ir_path: Path, explicit: str | None) -> Path:
+    """Resolve output directory, defaulting to hidden .primer/ folder."""
+    if explicit:
+        return Path(explicit)
+    if ir_path.parent.name == ".primer":
+        return ir_path.parent
+    return ir_path.parent / ".primer"
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     ir_path = Path(args.ir_file)
     if not ir_path.exists():
@@ -74,7 +83,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                     print(f" - {g['gate']}: {'; '.join(g['failures'])}", file=sys.stderr)
             return 1
 
-    out_dir = Path(args.out_dir)
+    out_dir = _default_out_dir(ir_path, args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     script_path, manifest_path = compile_podcast_artifacts(ir, out_dir)
     if args.audio:
@@ -90,8 +99,9 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 def cmd_podcast(args: argparse.Namespace) -> int:
-    ir = read_json(Path(args.ir_file))
-    out_dir = Path(args.out_dir)
+    ir_path = Path(args.ir_file)
+    ir = read_json(ir_path)
+    out_dir = _default_out_dir(ir_path, args.out_dir)
     script_path, manifest_path = compile_podcast_artifacts(ir, out_dir)
     print(f"Wrote {script_path} and {manifest_path}")
     if args.audio:
@@ -146,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_build = sub.add_parser("build", help="Validate and build HTML + PRIMER.md + flashcards.md + podcast script")
     p_build.add_argument("ir_file")
-    p_build.add_argument("--out-dir", required=True)
+    p_build.add_argument("--out-dir", help="Output folder (default: hidden .primer/ folder)")
     p_build.add_argument("--source-root")
     p_build.add_argument("--skip-validate", action="store_true")
     p_build.add_argument("--audio", action="store_true")
@@ -155,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pod = sub.add_parser("podcast", help="Compile podcast script and optional MP3")
     p_pod.add_argument("ir_file")
-    p_pod.add_argument("--out-dir", required=True)
+    p_pod.add_argument("--out-dir", help="Output folder (default: hidden .primer/ folder)")
     p_pod.add_argument("--audio", action="store_true")
     p_pod.add_argument("--backend", choices=["kokoro_onnx", "piper", "piper-bin", "edge-tts", "uvx-edge-tts"])
     p_pod.set_defaults(func=cmd_podcast)

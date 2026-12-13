@@ -27,6 +27,7 @@ SKIP_DIRS = {
     "target",
     "coverage",
     ".archify",
+    ".primer",
     "graphify-out",
 }
 

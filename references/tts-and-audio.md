@@ -27,4 +27,4 @@ Audio in `primer` follows the **Leahy & Sweller Modality Reversal guard**:
    - Priority 1: `kokoro-onnx` (`kokoro-v1.0.onnx` + `voices-v1.0.bin`) — best offline Linux CPU quality, no PyTorch.
    - Priority 2: `piper` (`piper-tts` GPL) — fast offline CPU WAV synthesis.
    - Priority 3: `edge-tts` (`uvx edge-tts`) — zero API key, requires internet, automatically chunked with rate-limit delay.
-   - Combines speaker segments via `ffmpeg` into `<out_dir>/podcast.mp3` (auto-detected by `primer.html` if placed beside it) or `.wav`. If no TTS backend is installed, writes clean `podcast-script.md` + `podcast-manifest.json` + exact install one-liner without crashing.
+   - Combines speaker segments via `ffmpeg` into `.primer/podcast.mp3` (auto-detected by `primer.html` if placed beside it) or `.wav`. If no TTS backend is installed, writes clean `podcast-script.md` + `podcast-manifest.json` + exact install one-liner without crashing.

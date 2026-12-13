@@ -92,32 +92,34 @@ Ask Claude Code, Codex, Antigravity, Gemini CLI, or Cursor:
 
 ### 3. Or Run the CLI Directly
 
+Outputs live inside a hidden `.primer/` folder so your repo stays clean (`.primer/` is automatically skipped on re-scans):
+
 ```bash
-primer scan path/to/repo-or-research --out primer.scan.json
-primer validate primer.ir.json --source-root path/to/repo-or-research
-primer build primer.ir.json --out-dir ./primer-out --source-root path/to/repo-or-research
-primer verify ./primer-out/primer.html
+primer scan path/to/repo-or-research --out ./.primer/primer.scan.json
+primer validate ./.primer/primer.ir.json --source-root path/to/repo-or-research
+primer build ./.primer/primer.ir.json --source-root path/to/repo-or-research
+primer verify ./.primer/primer.html
 ```
 
 Optional exports:
 
 ```bash
 # Multi-speaker MP3 (uses kokoro-onnx, piper, edge-tts, or uvx edge-tts + ffmpeg)
-primer podcast primer.ir.json --out-dir ./primer-out --audio
+primer podcast ./.primer/primer.ir.json --audio
 
 # Standalone Anki deck (.apkg via genanki or uv)
-primer anki primer.ir.json --out ./primer-out/deck.apkg
+primer anki ./.primer/primer.ir.json --out ./.primer/deck.apkg
 ```
 
 ---
 
 ## Real Dogfood Benchmark
 
-Tested on a live 11-document legal-AI technical & market research corpus (**4,798 lines / 82,014 words**, ~373 minutes raw reading):
-- **`primer scan`** mapped all 10+ files and ranked the hub reading queue in `< 1s`.
+Tested on a live 14-document legal-AI technical & market research corpus (**6,539 lines / 107,717 words**, ~490 minutes raw reading):
+- **`primer scan`** mapped all 14 files and ranked the hub reading queue in `< 1s`.
 - **`primer validate`** verified **12/12 cognitive gates** and exact `file:line` source receipts against disk.
-- **`primer build`** emitted:
-  - `PRIMER.md`: **83 lines** (58× line compression with zero lost invariants, divergences, or gaps)
+- **`primer build`** emitted inside `.primer/`:
+  - `PRIMER.md`: **91 lines** (71× line compression with zero lost invariants, divergences, or gaps)
   - `primer.html`: standalone **zero-CDN offline app** passing headless Chromium checks across `1440×900` desktop and `390×844` mobile
   - `flashcards.md`: atomic `hashcards`-compatible Q/A & cloze deck
   - `podcast-script.md`: TTS-normalized `Skeptic` vs `Architect` adversarial debate paired with takeaway cards
